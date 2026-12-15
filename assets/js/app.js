@@ -488,7 +488,7 @@
     btn.disabled = true; msg.className = 'form__msg'; msg.textContent = 'Отправляем…';
     try {
       const r = await fetch('api/lead.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      const j = await r.json();
+      const j = await r.json().catch(() => ({ ok: false, error: 'Онлайн-заявки временно не принимаются' }));
       if (!j.ok) throw new Error(j.error || 'Не удалось отправить');
       msg.className = 'form__msg is-ok';
       msg.textContent = `Заявка №${j.num || ''} отправлена. Скоро перезвоним!`;
