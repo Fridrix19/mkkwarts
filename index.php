@@ -21,32 +21,7 @@ $minPrice = min(array_map(fn($t) => $S['pricing']['use_promo'] ? $t['promo'] : $
 </head>
 <body>
 
-<?php if ($S['promos']): $p0 = $S['promos'][0]; ?>
-<a class="promo-strip" href="<?= h($p0['link'] ?: '#calc') ?>">
-  <span class="promo-strip__badge"><?= h($p0['badge'] ?: 'Акция') ?></span>
-  <span class="promo-strip__text"><?= h($p0['title']) ?></span>
-  <?php if ($p0['until']): ?><span class="promo-strip__until">до <?= h(date('d.m', strtotime($p0['until']))) ?></span><?php endif; ?>
-</a>
-<?php endif; ?>
-
-<header class="header" id="top">
-  <div class="wrap header__in">
-    <a class="logo" href="#top" aria-label="<?= h($co['name']) ?>">
-      <span class="logo__mark" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span class="logo__text"><b><?= h($co['name']) ?></b><small>гибкий кирпич · <?= h($co['city']) ?></small></span>
-    </a>
-    <nav class="nav" id="nav">
-      <a href="#try">Примерка</a>
-      <a href="#calc">Калькулятор</a>
-      <a href="#catalog">Каталог</a>
-      <a href="#prices">Цены</a>
-      <a href="#contacts">Контакты</a>
-    </nav>
-    <a class="header__phone" href="<?= h($phoneHref) ?>"><?= h($co['phone']) ?></a>
-    <button class="btn btn--sm" data-open-lead="Обратный звонок (шапка)">Перезвоните мне</button>
-    <button class="burger" aria-label="Меню" aria-controls="nav"><span></span></button>
-  </div>
-</header>
+<?php $page = 'home'; include __DIR__ . '/inc/header.php'; ?>
 
 <main>
 <section class="hero">
@@ -267,45 +242,8 @@ $minPrice = min(array_map(fn($t) => $S['pricing']['use_promo'] ? $t['promo'] : $
   </div>
 </section>
 
-<section class="section section--accent" id="contacts">
-  <div class="wrap contact">
-    <div class="contact__text">
-      <h2>Остались вопросы?</h2>
-      <p>Оставьте телефон — перезвоним, поможем подобрать цвет и посчитать объём.</p>
-      <ul class="contact__list">
-        <li><a href="<?= h($phoneHref) ?>"><?= h($co['phone']) ?></a></li>
-        <?php if ($co['email']): ?><li><a href="mailto:<?= h($co['email']) ?>"><?= h($co['email']) ?></a></li><?php endif; ?>
-        <?php if ($co['address']): ?><li><?= h($co['address']) ?></li><?php else: ?><li><?= h($co['city']) ?></li><?php endif; ?>
-        <?php if ($co['hours']): ?><li><?= h($co['hours']) ?></li><?php endif; ?>
-      </ul>
-      <div class="contact__links">
-        <?php if ($co['max_url']): ?><a class="btn btn--light btn--sm" href="<?= h($co['max_url']) ?>" target="_blank" rel="noopener">Канал в Max</a><?php endif; ?>
-        <?php if ($co['avito_url']): ?><a class="btn btn--light btn--sm" href="<?= h($co['avito_url']) ?>" target="_blank" rel="noopener">Мы на Авито</a><?php endif; ?>
-        <?php if ($co['whatsapp']): ?><a class="btn btn--light btn--sm" href="<?= h($co['whatsapp']) ?>" target="_blank" rel="noopener">WhatsApp</a><?php endif; ?>
-        <?php if ($co['telegram']): ?><a class="btn btn--light btn--sm" href="<?= h($co['telegram']) ?>" target="_blank" rel="noopener">Telegram</a><?php endif; ?>
-      </div>
-    </div>
-    <form class="form card" data-lead-form data-source="Форма «Остались вопросы»">
-      <label class="input"><span>Имя</span><input name="name" autocomplete="name" maxlength="80"></label>
-      <label class="input"><span>Телефон *</span><input name="phone" type="tel" autocomplete="tel" required placeholder="+7 (___) ___-__-__"></label>
-      <label class="input"><span>Комментарий</span><textarea name="comment" rows="3" maxlength="1000" placeholder="Например: дом 10×8, хочу тёмный кирпич"></textarea></label>
-      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button class="btn btn--block" type="submit">Перезвоните мне</button>
-      <p class="form__legal">Нажимая кнопку, вы соглашаетесь на обработку персональных данных для ответа на заявку.</p>
-      <p class="form__msg" role="status"></p>
-    </form>
-  </div>
-</section>
+<?php include __DIR__ . '/inc/contacts.php'; ?>
 </main>
-
-<footer class="footer">
-  <div class="wrap footer__in">
-    <span>© <?= date('Y') ?> <?= h($co['name']) ?> · <?= h($co['tagline']) ?></span>
-    <a href="<?= h($phoneHref) ?>"><?= h($co['phone']) ?></a>
-  </div>
-</footer>
-
-<a class="fab" href="<?= h($phoneHref) ?>" aria-label="Позвонить"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.6a1 1 0 0 1-.25 1z"/></svg></a>
 
 <!-- Модальные окна -->
 <dialog class="modal" id="colorModal">
@@ -313,35 +251,7 @@ $minPrice = min(array_map(fn($t) => $S['pricing']['use_promo'] ? $t['promo'] : $
   <div class="modal__body" id="colorModalBody"></div>
 </dialog>
 
-<dialog class="modal modal--sm" id="leadModal">
-  <button class="modal__close" data-close aria-label="Закрыть">×</button>
-  <form class="form" data-lead-form id="leadForm">
-    <h3 id="leadTitle">Заявка на расчёт</h3>
-    <div class="lead-summary" id="leadSummary"></div>
-    <label class="input"><span>Имя</span><input name="name" autocomplete="name" maxlength="80"></label>
-    <label class="input"><span>Телефон *</span><input name="phone" type="tel" autocomplete="tel" required placeholder="+7 (___) ___-__-__"></label>
-    <label class="input"><span>Почта <small>если удобнее письмом</small></span><input name="email" type="email" autocomplete="email" maxlength="120"></label>
-    <div class="field">
-      <span class="field__label">Как связаться</span>
-      <div class="chips" data-contact>
-        <label class="chip-radio"><input type="radio" name="contact" value="Звонок" checked><span>Звонок</span></label>
-        <label class="chip-radio"><input type="radio" name="contact" value="Max"><span>Max</span></label>
-        <label class="chip-radio"><input type="radio" name="contact" value="WhatsApp"><span>WhatsApp</span></label>
-        <label class="chip-radio"><input type="radio" name="contact" value="Telegram"><span>Telegram</span></label>
-      </div>
-    </div>
-    <label class="input"><span>Комментарий</span><textarea name="comment" rows="2" maxlength="1000"></textarea></label>
-    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <button class="btn btn--block" type="submit">Отправить заявку</button>
-    <p class="form__legal">Нажимая кнопку, вы соглашаетесь на обработку персональных данных для ответа на заявку.</p>
-    <p class="form__msg" role="status"></p>
-  </form>
-</dialog>
-
-<script>
-window.SITE = <?= json_encode($S, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
-window.COLORS = <?= json_encode($C, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
-</script>
+<?php include __DIR__ . '/inc/footer.php'; ?>
 <script>window.HOUSE3D_SRC = <?= json_encode($v('assets/js/house3d.min.js')) ?>;</script>
 <script src="<?= $v('assets/js/bricks.js') ?>"></script>
 <script src="<?= $v('assets/js/house-model.js') ?>"></script>

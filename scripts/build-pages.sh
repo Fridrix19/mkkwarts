@@ -5,7 +5,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT="$(mktemp -d)"
-php index.php > "$OUT/index.html"
+for f in index about; do
+  php "$f.php" | sed 's/href="about\.php"/href="about.html"/g' > "$OUT/$f.html"
+done
 cp -r assets "$OUT/"
 touch "$OUT/.nojekyll"
 cd "$OUT"

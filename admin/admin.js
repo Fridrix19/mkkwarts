@@ -357,6 +357,8 @@
   function company() {
     const c = S.company, hero = S.hero;
     const adv = S.advantages.map(x => ({ ...x })), steps = S.steps.map(x => ({ ...x }));
+    const ab = S.about || {}, abL = k => (ab[k] || []).map(x => ({ ...x }));
+    const facts = abL('facts'), benefits = abL('benefits'), work = abL('work');
     main.innerHTML = `<div class="head"><h1>Контакты и тексты</h1><button class="btn" id="save">Сохранить</button></div>
       <div class="card"><h3>Компания</h3><div class="grid">
         ${field('Название', 'name', c.name)}${field('Подзаголовок', 'tagline', c.tagline)}
@@ -369,7 +371,16 @@
       <div class="card"><h3>Первый экран</h3>${field('Заголовок', 'hero_title', hero.title)}${field('Текст', 'hero_text', hero.text, { area: true })}
         <div class="f"><span>Фото</span><div data-hero></div></div></div>
       <div class="card"><h3>Преимущества</h3><div id="adv"></div><button class="link" id="adda">+ Добавить</button></div>
-      <div class="card"><h3>Как заказать (шаги)</h3><div id="stp"></div><button class="link" id="adds">+ Добавить</button></div>`;
+      <div class="card"><h3>Как заказать (шаги)</h3><div id="stp"></div><button class="link" id="adds">+ Добавить</button></div>
+      <div class="card"><h3>Страница «О компании»</h3>
+        <div class="grid">${field('Год основания', 'ab_founded', ab.founded || '', { ph: 'Например, 2015', hint: 'пусто — не показываем' })}${field('Заголовок', 'ab_title', ab.title || '')}</div>
+        ${field('Вступление', 'ab_lead', ab.lead || '', { area: true })}
+        ${field('Кто мы', 'ab_story', ab.story || '', { area: true, rows: 8, hint: 'абзацы разделяйте пустой строкой' })}
+        ${field('Что такое гибкий кирпич', 'ab_product', ab.product || '', { area: true, rows: 6 })}
+        <h4>Цифры под заголовком</h4><div id="abf"></div><button class="link" id="addf">+ Добавить</button>
+        <h4>Чем лучше гибкий кирпич</h4><div id="abb"></div><button class="link" id="addb">+ Добавить</button>
+        <h4>Как мы работаем</h4><div id="abw"></div><button class="link" id="addw">+ Добавить</button>
+      </div>`;
     let heroImg = hero.image;
     imagePicker($('[data-hero]', main), heroImg, v => heroImg = v || hero.image);
     const listEd = (box, arr) => {
@@ -380,6 +391,10 @@
       });
     };
     listEd($('#adv'), adv); listEd($('#stp'), steps);
+    [['#abf', '#addf', facts], ['#abb', '#addb', benefits], ['#abw', '#addw', work]].forEach(([box, btn, arr]) => {
+      listEd($(box), arr);
+      $(btn).addEventListener('click', () => { arr.push({ title: '', text: '' }); listEd($(box), arr); });
+    });
     $('#adda').addEventListener('click', () => { adv.push({ title: '', text: '' }); listEd($('#adv'), adv); });
     $('#adds').addEventListener('click', () => { steps.push({ title: '', text: '' }); listEd($('#stp'), steps); });
     $('#save').addEventListener('click', e => save(async () => {
@@ -387,6 +402,8 @@
       d.hero_image = heroImg;
       await api('save_settings', { section: 'company', data: d });
       await api('save_settings', { section: 'texts', data: { advantages: adv, steps } });
+      const a = {}; ['founded', 'title', 'lead', 'story', 'product'].forEach(k => a[k] = val(main, 'ab_' + k));
+      await api('save_settings', { section: 'about', data: { ...a, facts, benefits, work } });
       await load();
     }, e.target));
   }

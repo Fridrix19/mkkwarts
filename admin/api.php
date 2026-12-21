@@ -100,6 +100,15 @@ switch ($action) {
                         $s[$k] = array_values(array_filter(array_map(fn($x) => ['title' => str_in($x['title'] ?? '', 120), 'text' => str_in($x['text'] ?? '', 400)], (array)($d[$k] ?? [])), fn($x) => $x['title'] !== ''));
                     }
                     break;
+                case 'about':
+                    $list = fn($k) => array_values(array_filter(array_map(fn($x) => ['title' => str_in($x['title'] ?? '', 120), 'text' => str_in($x['text'] ?? '', 400)], (array)($d[$k] ?? [])), fn($x) => $x['title'] !== ''));
+                    $s['about'] = [
+                        'founded' => preg_replace('/[^0-9]/', '', str_in($d['founded'] ?? '', 4)),
+                        'title' => str_in($d['title'] ?? '', 200), 'lead' => str_in($d['lead'] ?? '', 800),
+                        'story' => str_in($d['story'] ?? '', 6000), 'product' => str_in($d['product'] ?? '', 4000),
+                        'facts' => $list('facts'), 'benefits' => $list('benefits'), 'work' => $list('work'),
+                    ];
+                    break;
                 case 'promos':
                     $out = [];
                     foreach ((array)$d as $p) {
