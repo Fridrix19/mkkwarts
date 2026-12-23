@@ -39,6 +39,12 @@
     return (noiseCache[key] = c);
   }
 
+  /** Снимок рельефа настоящего кирпича: накладывается на каждый кирпич, когда он достаточно крупный. */
+  let reliefImg = null;
+  function loadRelief(src) {
+    return new Promise(res => { const im = new Image(); im.onload = () => { reliefImg = im; res(true); }; im.onerror = () => res(false); im.src = src; });
+  }
+
   /** Текстура кладки: возвращает canvas размера wPx × hPx. */
   function wallTexture(o) {
     const { palette, series, mortar, grads, ppm, seed } = o;
@@ -86,6 +92,13 @@
           lg.addColorStop(0, rgba(g, a)); lg.addColorStop(0.55, rgba(g, a * 0.45)); lg.addColorStop(1, rgba(g, 0));
           b.fillStyle = lg; b.fillRect(x, y, bw, bh);
           if (r() < 0.25) { b.fillStyle = rgba(g, 0.35 + r() * 0.3); b.fillRect(x, y, bw, bh); }
+        }
+        if (reliefImg && bh > 9) {
+          b.save(); b.beginPath(); b.rect(x, y, bw, bh); b.clip();
+          b.globalCompositeOperation = 'overlay'; b.globalAlpha = bh > 40 ? 0.75 : 0.5;
+          const fx = r() < 0.5 ? -1 : 1, fy = r() < 0.5 ? -1 : 1, k = 1 + r() * 0.35;
+          b.translate(x + bw / 2, y + bh / 2); b.scale(fx * k, fy * k);
+          b.drawImage(reliefImg, -bw / 2, -bh / 2, bw, bh); b.restore();
         }
         if (relief) {
           b.fillStyle = 'rgba(255,255,255,0.10)'; b.fillRect(x, y, bw, Math.max(1, bh * 0.06));
@@ -284,6 +297,8 @@
   }
 
   window.Bricks = {
+    loadRelief,
+    get relief() { return reliefImg; },
     W, H, wallTexture,
     render(canvas, scene, o) {
       const dpr = Math.min(2, window.devicePixelRatio || 1);

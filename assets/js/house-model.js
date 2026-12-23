@@ -14,6 +14,9 @@
     panoramic: { name: 'Панорамное окно', w: 2.4, h: 2.1, y: 0.1 },
     gate: { name: 'Ворота', w: 2.6, h: 2.3, y: 0.03 },
   };
+  // размеры по умолчанию можно менять в админке
+  const CFG = (window.SITE && window.SITE.calc) || {};
+  Object.keys(CFG.types || {}).forEach(k => { if (TYPES[k]) { TYPES[k].w = +CFG.types[k].w || TYPES[k].w; TYPES[k].h = +CFG.types[k].h || TYPES[k].h; } });
   const EDGE = 0.4;   // от угла дома до проёма
   const TOP = 0.3;    // от проёма до верха стены (под свесом крыши)
   const GAP = 0.2;    // между проёмами
@@ -98,7 +101,7 @@
     return Object.keys(PLURAL).map(t => { const n = h.openings.filter(o => o.type === t).length; return n ? `${n} ${plural(n, PLURAL[t])}` : ''; }).filter(Boolean).join(', ');
   }
   function create() {
-    return defaults({ L: 10, W: 8, H: 3, roofH: 2.2, gables: true, openings: [] });
+    return defaults({ L: +CFG.L || 10, W: +CFG.W || 8, H: +CFG.H || 3, roofH: CFG.roofH == null ? 2.2 : +CFG.roofH, gables: CFG.gables !== false, openings: [] });
   }
 
   window.HouseModel = { WALLS, TYPES, EDGE, TOP, GAP, wallLen, fit, valid, add, reflow, defaults, areas, summary, create, newId };

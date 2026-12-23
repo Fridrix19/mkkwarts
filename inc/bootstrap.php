@@ -53,11 +53,14 @@ function settings(): array
     return $s;
 }
 
+require_once __DIR__ . '/content.php';
+
 /** Публичная часть настроек (без секретов) — уходит в браузер. */
 function public_settings(): array
 {
     $s = settings();
-    unset($s['notify'], $s['admin']);
+    unset($s['notify'], $s['admin'], $s['banners'], $s['about'], $s['media'], $s['sections'], $s['requisites']);
+    $s['texts'] = ['calc_send' => t('calc_send'), 'calc_note' => t('calc_note')];
     $s['promos'] = array_values(array_filter($s['promos'] ?? [], fn($p) => !empty($p['active']) && (empty($p['until']) || $p['until'] >= date('Y-m-d'))));
     return $s;
 }

@@ -9,6 +9,8 @@ for f in index about; do
   php "$f.php" | sed 's/href="about\.php"/href="about.html"/g' > "$OUT/$f.html"
 done
 cp -r assets "$OUT/"
+# фото и видео, загруженные через админку
+if compgen -G "uploads/*/*" > /dev/null; then mkdir -p "$OUT/uploads"; cp -r uploads/*/ "$OUT/uploads/"; fi
 touch "$OUT/.nojekyll"
 cd "$OUT"
 git init -q -b gh-pages

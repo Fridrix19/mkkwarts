@@ -7,8 +7,12 @@
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 
   /* ---------- шапка ---------- */
-  $('.burger').addEventListener('click', () => document.body.classList.toggle('nav-open'));
-  $$('#nav a').forEach(a => a.addEventListener('click', () => document.body.classList.remove('nav-open')));
+  const burger = $('.burger');
+  const nav = on => { document.body.classList.toggle('nav-open', on); burger.setAttribute('aria-expanded', on); burger.setAttribute('aria-label', on ? 'Закрыть меню' : 'Меню'); };
+  burger.addEventListener('click', () => nav(!document.body.classList.contains('nav-open')));
+  $$('#nav a').forEach(a => a.addEventListener('click', () => nav(false)));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') nav(false); });
+  document.addEventListener('click', e => { if (document.body.classList.contains('nav-open') && !e.target.closest('.header')) nav(false); });
 
   /* ---------- окно заявки ---------- */
   const leadModal = $('#leadModal');
@@ -19,7 +23,8 @@
     $('#leadSummary').innerHTML = o.summary || ''; $('#leadSummary').hidden = !o.summary;
     const msg = $('.form__msg', leadModal); msg.textContent = ''; msg.className = 'form__msg';
     leadModal.showModal();
-    setTimeout(() => $('[name=phone]', leadModal).focus(), 50);
+    leadModal.scrollTop = 0;
+    if (matchMedia('(hover: hover)').matches) $('[name=name]', leadModal).focus(); // на телефоне не выбрасываем клавиатуру сразу
   }
   $$('[data-open-lead]').forEach(b => b.addEventListener('click', () => openLead(b.dataset.openLead)));
   $$('dialog [data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
@@ -36,7 +41,7 @@
     inp.value = '+7' + (p[0] ? ' (' + p[0] : '') + (p[0].length === 3 ? ')' : '') + (p[1] ? ' ' + p[1] : '') + (p[2] ? '-' + p[2] : '') + (p[3] ? '-' + p[3] : '');
   }));
 
-  $$('[data-lead-form]').forEach(form => form.addEventListener('submit', async e => {
+  $$('[data-lead-form]').forEach(form => { form.noValidate = true; form.addEventListener('submit', async e => {
     e.preventDefault();
     const fd = new FormData(form); const msg = $('.form__msg', form); const btn = $('button[type=submit]', form);
     const body = Object.fromEntries(fd.entries());
@@ -44,19 +49,46 @@
       body.source = leadCtx.source;
       if (leadCtx.extend) leadCtx.extend(body);
     } else body.source = form.dataset.source || 'Сайт';
+    if ((body.phone || '').replace(/\D/g, '').length < 11) {
+      msg.className = 'form__msg is-err'; msg.textContent = 'Проверьте номер телефона: нужно 11 цифр'; $('[name=phone]', form).focus(); return;
+    }
     btn.disabled = true; msg.className = 'form__msg'; msg.textContent = 'Отправляем…';
     try {
       const r = await fetch('api/lead.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({ ok: false, error: 'Онлайн-заявки временно не принимаются' }));
       if (!j.ok) throw new Error(j.error || 'Не удалось отправить');
-      msg.className = 'form__msg is-ok';
-      msg.textContent = `Заявка №${j.num || ''} отправлена. Скоро перезвоним!`;
-      form.reset();
+      msg.textContent = ''; form.reset();
+      const inModal = form.closest('dialog'), done = document.createElement('div'); done.className = 'form__done'; done.setAttribute('role', 'status');
+      done.innerHTML = `<i></i><b>Заявка${j.num ? ' №' + j.num : ''} отправлена</b><p>Скоро перезвоним и ответим на вопросы.</p><button type="button" class="btn btn--ghost">${inModal ? 'Готово' : 'Отправить ещё одну'}</button>`;
+      const back = () => { done.remove(); form.classList.remove('is-done'); };
+      form.classList.add('is-done'); form.appendChild(done);
+      $('button', done).addEventListener('click', () => { if (inModal) inModal.close(); else back(); });
+      if (inModal) inModal.addEventListener('close', back, { once: true });
+      $('button', done).focus({ preventScroll: true });
     } catch (err) {
       msg.className = 'form__msg is-err';
       msg.textContent = (err.message || 'Ошибка сети') + `. Или позвоните: ${S.company.phone}`;
     } finally { btn.disabled = false; }
-  }));
+  }); });
+
+  /* ---------- видео с огнём ---------- */
+  const video = $('#fireVideo');
+  if (video) {
+    const box = $('#fireBox'), play = $('#firePlay'), snd = $('#fireSnd');
+    const toggle = () => { if (video.paused) video.play().catch(() => {}); else video.pause(); };
+    play.addEventListener('click', toggle); video.addEventListener('click', toggle);
+    video.addEventListener('play', () => { box.classList.add('is-play'); snd.hidden = false; });
+    video.addEventListener('pause', () => box.classList.remove('is-play'));
+    snd.addEventListener('click', () => { video.muted = !video.muted; snd.textContent = video.muted ? 'Включить звук' : 'Выключить звук'; });
+    new IntersectionObserver(es => { if (!es[0].isIntersecting && !video.paused) video.pause(); }).observe(video);
+  }
+
+  /* ---------- карта грузится, только когда до неё долистали ---------- */
+  const map = $('#map');
+  if (map) new IntersectionObserver((es, ob) => {
+    if (!es.some(e => e.isIntersecting)) return; ob.disconnect();
+    const f = document.createElement('iframe'); f.src = map.dataset.src; f.title = 'Офис на Яндекс Картах'; f.loading = 'lazy'; map.prepend(f);
+  }, { rootMargin: '300px' }).observe(map);
 
   /* ---------- типографика: предлоги и союзы не висят в конце строки ---------- */
   const SHORT = '(?:[а-яёa-z]{1,2}|для|без|над|под|при|про|или|что|как|это|все|так|его|изо|обо|ото)';

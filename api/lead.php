@@ -11,7 +11,7 @@ $in = json_decode((string)file_get_contents('php://input'), true);
 if (!is_array($in)) json_out(['ok' => false, 'error' => 'Пустая заявка'], 400);
 
 // Ловушка для ботов: скрытое поле должно быть пустым.
-if (!empty($in['website'])) json_out(['ok' => true]);
+if (!empty($in['mk_extra'])) json_out(['ok' => true]);
 
 $clean = fn($v, $len) => trim(mb_substr(preg_replace('/[\x00-\x1F\x7F]/u', ' ', (string)($v ?? '')), 0, $len));
 $name = $clean($in['name'] ?? '', 80);

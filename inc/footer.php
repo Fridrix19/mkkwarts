@@ -5,26 +5,24 @@
  * Скрипты конкретной страницы подключаются после include.
  */
 ?>
+<?php $rq = settings()['requisites'] ?? []; $map = map_links($co); ?>
 <footer class="footer">
   <div class="wrap footer__in">
-    <span>© <?= date('Y') ?> <?= h($co['name']) ?> · <?= h($co['tagline']) ?></span>
-    <nav class="footer__nav">
-      <a href="about.php">О компании</a>
-      <a href="<?= h($phoneHref) ?>"><?= h($co['phone']) ?></a>
-    </nav>
+    <div><b><?= h($co['name']) ?></b><br><?= h($co['tagline']) ?></div>
+    <div><a href="<?= h($phoneHref) ?>"><?= h($co['phone']) ?></a><?php if ($co['address']): ?><br><a href="<?= h($map['point']) ?>" target="_blank" rel="noopener"><?= h($co['address']) ?></a><?php endif; ?></div>
+    <div><a href="about.php">О компании</a><br><a href="#contacts">Контакты и реквизиты</a></div>
+    <div class="footer__legal">© <?= date('Y') ?> <?= h($rq['name'] ?? $co['name']) ?><?php if (!empty($rq['inn'])): ?><br>ИНН <?= h($rq['inn']) ?><?php endif; ?><?php if (!empty($rq['ogrn'])): ?><br>ОГРНИП <?= h($rq['ogrn']) ?><?php endif; ?></div>
   </div>
 </footer>
 
-<a class="fab" href="<?= h($phoneHref) ?>" aria-label="Позвонить"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.6a1 1 0 0 1-.25 1z"/></svg></a>
-
-<dialog class="modal modal--sm" id="leadModal">
-  <button class="modal__close" data-close aria-label="Закрыть">×</button>
+<dialog class="modal modal--sm modal--sheet" id="leadModal">
+  <button class="modal__close" data-close aria-label="Закрыть"></button>
   <form class="form" data-lead-form id="leadForm">
     <h3 id="leadTitle">Заявка на расчёт</h3>
     <div class="lead-summary" id="leadSummary"></div>
     <label class="input"><span>Имя</span><input name="name" autocomplete="name" maxlength="80"></label>
-    <label class="input"><span>Телефон *</span><input name="phone" type="tel" autocomplete="tel" required placeholder="+7 (___) ___-__-__"></label>
-    <label class="input"><span>Почта <small>если удобнее письмом</small></span><input name="email" type="email" autocomplete="email" maxlength="120"></label>
+    <label class="input"><span>Телефон</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" required placeholder="+7 (900) 000-00-00"></label>
+    <label class="input"><span>Почта <small>необязательно</small></span><input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120"></label>
     <div class="field">
       <span class="field__label">Как связаться</span>
       <div class="chips" data-contact>
@@ -34,11 +32,11 @@
         <label class="chip-radio"><input type="radio" name="contact" value="Telegram"><span>Telegram</span></label>
       </div>
     </div>
-    <label class="input"><span>Комментарий</span><textarea name="comment" rows="2" maxlength="1000"></textarea></label>
-    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="input"><span>Комментарий</span><textarea name="comment" rows="2" maxlength="1000" autocomplete="off"></textarea></label>
+    <input class="hp" name="mk_extra" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button class="btn btn--block" type="submit">Отправить заявку</button>
-    <p class="form__legal">Нажимая кнопку, вы соглашаетесь на обработку персональных данных для ответа на заявку.</p>
     <p class="form__msg" role="status"></p>
+    <p class="form__legal"><?= h(t('legal')) ?></p>
   </form>
 </dialog>
 
@@ -46,4 +44,5 @@
 window.SITE = <?= json_encode($S, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
 <?php if (isset($C)): ?>window.COLORS = <?= json_encode($C, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
 <?php endif; ?></script>
+<script src="<?= $v('assets/js/ui.js') ?>"></script>
 <script src="<?= $v('assets/js/common.js') ?>"></script>

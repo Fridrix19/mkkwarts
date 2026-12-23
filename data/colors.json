@@ -31,7 +31,7 @@
    }
   ],
   "sheet": "assets/catalog/gc01_sheet.webp",
-  "panel": "assets/catalog/gc01_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc01_1.webp",
    "assets/catalog/gc01_2.webp"
@@ -73,7 +73,7 @@
    }
   ],
   "sheet": "assets/catalog/gc02_sheet.webp",
-  "panel": "assets/catalog/gc02_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc02_1.webp"
   ]
@@ -106,7 +106,7 @@
    }
   ],
   "sheet": "assets/catalog/gc03_sheet.webp",
-  "panel": "assets/catalog/gc03_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc03_1.webp",
    "assets/catalog/gc03_2.webp"
@@ -144,7 +144,7 @@
    }
   ],
   "sheet": "assets/catalog/gc04_sheet.webp",
-  "panel": "assets/catalog/gc04_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc04_1.webp",
    "assets/catalog/gc04_2.webp"
@@ -219,7 +219,7 @@
    }
   ],
   "sheet": "assets/catalog/gc06_sheet.webp",
-  "panel": "assets/catalog/gc06_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc06_1.webp",
    "assets/catalog/gc06_2.webp"
@@ -257,7 +257,7 @@
    }
   ],
   "sheet": "assets/catalog/gc07_sheet.webp",
-  "panel": "assets/catalog/gc07_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc07_1.webp",
    "assets/catalog/gc07_2.webp"
@@ -295,7 +295,7 @@
    }
   ],
   "sheet": "assets/catalog/gc08_sheet.webp",
-  "panel": "assets/catalog/gc08_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc08_1.webp",
    "assets/catalog/gc08_2.webp"
@@ -337,7 +337,7 @@
    }
   ],
   "sheet": "assets/catalog/gc09_sheet.webp",
-  "panel": "assets/catalog/gc09_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc09_1.webp",
    "assets/catalog/gc09_2.webp"
@@ -375,7 +375,7 @@
    }
   ],
   "sheet": "assets/catalog/gc10_sheet.webp",
-  "panel": "assets/catalog/gc10_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc10_1.webp",
    "assets/catalog/gc10_2.webp"
@@ -417,7 +417,7 @@
    }
   ],
   "sheet": "assets/catalog/gc11_sheet.webp",
-  "panel": "assets/catalog/gc11_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc11_1.webp",
    "assets/catalog/gc11_2.webp"
@@ -455,7 +455,7 @@
    }
   ],
   "sheet": "assets/catalog/gc12_sheet.webp",
-  "panel": "assets/catalog/gc12_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc12_1.webp",
    "assets/catalog/gc12_2.webp"
@@ -493,7 +493,7 @@
    }
   ],
   "sheet": "assets/catalog/gc13_sheet.webp",
-  "panel": "assets/catalog/gc13_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc13_1.webp",
    "assets/catalog/gc13_2.webp"
@@ -531,7 +531,7 @@
    }
   ],
   "sheet": "assets/catalog/gc14_sheet.webp",
-  "panel": "assets/catalog/gc14_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc14_1.webp",
    "assets/catalog/gc14_2.webp"
@@ -569,7 +569,7 @@
    }
   ],
   "sheet": "assets/catalog/gc15_sheet.webp",
-  "panel": "assets/catalog/gc15_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc15_1.webp",
    "assets/catalog/gc15_2.webp"
@@ -607,7 +607,7 @@
    }
   ],
   "sheet": "assets/catalog/gc16_sheet.webp",
-  "panel": "assets/catalog/gc16_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc16_1.webp",
    "assets/catalog/gc16_2.webp"
@@ -645,7 +645,7 @@
    }
   ],
   "sheet": "assets/catalog/gc17_sheet.webp",
-  "panel": "assets/catalog/gc17_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc17_1.webp",
    "assets/catalog/gc17_2.webp"
@@ -683,7 +683,7 @@
    }
   ],
   "sheet": "assets/catalog/gc18_sheet.webp",
-  "panel": "assets/catalog/gc18_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc18_1.webp",
    "assets/catalog/gc18_2.webp"
@@ -721,7 +721,7 @@
    }
   ],
   "sheet": "assets/catalog/gc19_sheet.webp",
-  "panel": "assets/catalog/gc19_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc19_1.webp",
    "assets/catalog/gc19_2.webp"
@@ -759,7 +759,7 @@
    }
   ],
   "sheet": "assets/catalog/gc20_sheet.webp",
-  "panel": "assets/catalog/gc20_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc20_1.webp",
    "assets/catalog/gc20_2.webp"
@@ -797,7 +797,7 @@
    }
   ],
   "sheet": "assets/catalog/gc21_sheet.webp",
-  "panel": "assets/catalog/gc21_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc21_1.webp",
    "assets/catalog/gc21_2.webp"
@@ -835,7 +835,7 @@
    }
   ],
   "sheet": "assets/catalog/gc22_sheet.webp",
-  "panel": "assets/catalog/gc22_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc22_1.webp",
    "assets/catalog/gc22_2.webp"
@@ -873,7 +873,7 @@
    }
   ],
   "sheet": "assets/catalog/gc23_sheet.webp",
-  "panel": "assets/catalog/gc23_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc23_1.webp",
    "assets/catalog/gc23_2.webp"
@@ -911,7 +911,7 @@
    }
   ],
   "sheet": "assets/catalog/gc24_sheet.webp",
-  "panel": "assets/catalog/gc24_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc24_1.webp",
    "assets/catalog/gc24_2.webp"
@@ -949,7 +949,7 @@
    }
   ],
   "sheet": "assets/catalog/gc25_sheet.webp",
-  "panel": "assets/catalog/gc25_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc25_1.webp",
    "assets/catalog/gc25_2.webp"
@@ -987,7 +987,7 @@
    }
   ],
   "sheet": "assets/catalog/gc26_sheet.webp",
-  "panel": "assets/catalog/gc26_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc26_1.webp",
    "assets/catalog/gc26_2.webp"
@@ -1025,7 +1025,7 @@
    }
   ],
   "sheet": "assets/catalog/gc27_sheet.webp",
-  "panel": "assets/catalog/gc27_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc27_1.webp",
    "assets/catalog/gc27_2.webp"
@@ -1063,7 +1063,7 @@
    }
   ],
   "sheet": "assets/catalog/gc28_sheet.webp",
-  "panel": "assets/catalog/gc28_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc28_1.webp",
    "assets/catalog/gc28_2.webp"
@@ -1101,7 +1101,7 @@
    }
   ],
   "sheet": "assets/catalog/gc29_sheet.webp",
-  "panel": "assets/catalog/gc29_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc29_1.webp",
    "assets/catalog/gc29_2.webp"
@@ -1139,7 +1139,7 @@
    }
   ],
   "sheet": "assets/catalog/gc30_sheet.webp",
-  "panel": "assets/catalog/gc30_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc30_1.webp",
    "assets/catalog/gc30_2.webp"
@@ -1177,7 +1177,7 @@
    }
   ],
   "sheet": "assets/catalog/gc31_sheet.webp",
-  "panel": "assets/catalog/gc31_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc31_1.webp",
    "assets/catalog/gc31_2.webp"
@@ -1215,7 +1215,7 @@
    }
   ],
   "sheet": "assets/catalog/gc32_sheet.webp",
-  "panel": "assets/catalog/gc32_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc32_1.webp",
    "assets/catalog/gc32_2.webp"
@@ -1253,7 +1253,7 @@
    }
   ],
   "sheet": "assets/catalog/gc33_sheet.webp",
-  "panel": "assets/catalog/gc33_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc33_1.webp",
    "assets/catalog/gc33_2.webp"
@@ -1291,7 +1291,7 @@
    }
   ],
   "sheet": "assets/catalog/gc34_sheet.webp",
-  "panel": "assets/catalog/gc34_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc34_1.webp",
    "assets/catalog/gc34_2.webp"
@@ -1325,7 +1325,7 @@
    }
   ],
   "sheet": "assets/catalog/gc35_sheet.webp",
-  "panel": "assets/catalog/gc35_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc35_1.webp",
    "assets/catalog/gc35_2.webp"
@@ -1363,7 +1363,7 @@
    }
   ],
   "sheet": "assets/catalog/gc36_sheet.webp",
-  "panel": "assets/catalog/gc36_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc36_1.webp",
    "assets/catalog/gc36_2.webp"
@@ -1401,7 +1401,7 @@
    }
   ],
   "sheet": "assets/catalog/gc37_sheet.webp",
-  "panel": "assets/catalog/gc37_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc37_1.webp",
    "assets/catalog/gc37_2.webp"
@@ -1439,7 +1439,7 @@
    }
   ],
   "sheet": "assets/catalog/gc38_sheet.webp",
-  "panel": "assets/catalog/gc38_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gc38_1.webp",
    "assets/catalog/gc38_2.webp"
@@ -1477,7 +1477,7 @@
    }
   ],
   "sheet": "assets/catalog/gr01_sheet.webp",
-  "panel": "assets/catalog/gr01_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr01_1.webp",
    "assets/catalog/gr01_2.webp"
@@ -1515,7 +1515,7 @@
    }
   ],
   "sheet": "assets/catalog/gr02_sheet.webp",
-  "panel": "assets/catalog/gr02_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr02_1.webp",
    "assets/catalog/gr02_2.webp"
@@ -1553,7 +1553,7 @@
    }
   ],
   "sheet": "assets/catalog/gr03_sheet.webp",
-  "panel": "assets/catalog/gr03_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr03_1.webp",
    "assets/catalog/gr03_2.webp"
@@ -1587,7 +1587,7 @@
    }
   ],
   "sheet": "assets/catalog/gr04_sheet.webp",
-  "panel": "assets/catalog/gr04_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr04_1.webp",
    "assets/catalog/gr04_2.webp"
@@ -1625,7 +1625,7 @@
    }
   ],
   "sheet": "assets/catalog/gr05_sheet.webp",
-  "panel": "assets/catalog/gr05_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr05_1.webp",
    "assets/catalog/gr05_2.webp"
@@ -1663,7 +1663,7 @@
    }
   ],
   "sheet": "assets/catalog/gr06_sheet.webp",
-  "panel": "assets/catalog/gr06_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr06_1.webp",
    "assets/catalog/gr06_2.webp"
@@ -1701,7 +1701,7 @@
    }
   ],
   "sheet": "assets/catalog/gr07_sheet.webp",
-  "panel": "assets/catalog/gr07_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr07_1.webp",
    "assets/catalog/gr07_2.webp"
@@ -1739,7 +1739,7 @@
    }
   ],
   "sheet": "assets/catalog/gr08_sheet.webp",
-  "panel": "assets/catalog/gr08_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr08_1.webp",
    "assets/catalog/gr08_2.webp"
@@ -1777,7 +1777,7 @@
    }
   ],
   "sheet": "assets/catalog/gr09_sheet.webp",
-  "panel": "assets/catalog/gr09_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr09_1.webp",
    "assets/catalog/gr09_2.webp"
@@ -1815,7 +1815,7 @@
    }
   ],
   "sheet": "assets/catalog/gr10_sheet.webp",
-  "panel": "assets/catalog/gr10_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr10_1.webp",
    "assets/catalog/gr10_2.webp"
@@ -1857,7 +1857,7 @@
    }
   ],
   "sheet": "assets/catalog/gr11_sheet.webp",
-  "panel": "assets/catalog/gr11_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr11_1.webp",
    "assets/catalog/gr11_2.webp"
@@ -1895,7 +1895,7 @@
    }
   ],
   "sheet": "assets/catalog/gr12_sheet.webp",
-  "panel": "assets/catalog/gr12_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr12_1.webp",
    "assets/catalog/gr12_2.webp"
@@ -1933,7 +1933,7 @@
    }
   ],
   "sheet": "assets/catalog/gr13_sheet.webp",
-  "panel": "assets/catalog/gr13_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr13_1.webp",
    "assets/catalog/gr13_2.webp"
@@ -1971,7 +1971,7 @@
    }
   ],
   "sheet": "assets/catalog/gr14_sheet.webp",
-  "panel": "assets/catalog/gr14_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr14_1.webp",
    "assets/catalog/gr14_2.webp"
@@ -2009,7 +2009,7 @@
    }
   ],
   "sheet": "assets/catalog/gr15_sheet.webp",
-  "panel": "assets/catalog/gr15_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr15_1.webp",
    "assets/catalog/gr15_2.webp"
@@ -2047,7 +2047,7 @@
    }
   ],
   "sheet": "assets/catalog/gr16_sheet.webp",
-  "panel": "assets/catalog/gr16_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr16_1.webp",
    "assets/catalog/gr16_2.webp"
@@ -2085,7 +2085,7 @@
    }
   ],
   "sheet": "assets/catalog/gr17_sheet.webp",
-  "panel": "assets/catalog/gr17_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr17_1.webp",
    "assets/catalog/gr17_2.webp"
@@ -2123,7 +2123,7 @@
    }
   ],
   "sheet": "assets/catalog/gr18_sheet.webp",
-  "panel": "assets/catalog/gr18_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr18_1.webp",
    "assets/catalog/gr18_2.webp"
@@ -2161,7 +2161,7 @@
    }
   ],
   "sheet": "assets/catalog/gr19_sheet.webp",
-  "panel": "assets/catalog/gr19_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr19_1.webp",
    "assets/catalog/gr19_2.webp"
@@ -2199,7 +2199,7 @@
    }
   ],
   "sheet": "assets/catalog/gr20_sheet.webp",
-  "panel": "assets/catalog/gr20_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr20_1.webp",
    "assets/catalog/gr20_2.webp"
@@ -2241,7 +2241,7 @@
    }
   ],
   "sheet": "assets/catalog/gr21_sheet.webp",
-  "panel": "assets/catalog/gr21_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr21_1.webp",
    "assets/catalog/gr21_2.webp"
@@ -2279,7 +2279,7 @@
    }
   ],
   "sheet": "assets/catalog/gr22_sheet.webp",
-  "panel": "assets/catalog/gr22_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr22_1.webp",
    "assets/catalog/gr22_2.webp"
@@ -2321,7 +2321,7 @@
    }
   ],
   "sheet": "assets/catalog/gr23_sheet.webp",
-  "panel": "assets/catalog/gr23_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr23_1.webp",
    "assets/catalog/gr23_2.webp"
@@ -2359,7 +2359,7 @@
    }
   ],
   "sheet": "assets/catalog/gr24_sheet.webp",
-  "panel": "assets/catalog/gr24_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr24_1.webp",
    "assets/catalog/gr24_2.webp"
@@ -2397,7 +2397,7 @@
    }
   ],
   "sheet": "assets/catalog/gr25_sheet.webp",
-  "panel": "assets/catalog/gr25_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr25_1.webp",
    "assets/catalog/gr25_2.webp"
@@ -2435,7 +2435,7 @@
    }
   ],
   "sheet": "assets/catalog/gr26_sheet.webp",
-  "panel": "assets/catalog/gr26_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr26_1.webp",
    "assets/catalog/gr26_2.webp"
@@ -2473,7 +2473,7 @@
    }
   ],
   "sheet": "assets/catalog/gr27_sheet.webp",
-  "panel": "assets/catalog/gr27_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr27_1.webp",
    "assets/catalog/gr27_2.webp"
@@ -2511,7 +2511,7 @@
    }
   ],
   "sheet": "assets/catalog/gr28_sheet.webp",
-  "panel": "assets/catalog/gr28_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr28_1.webp",
    "assets/catalog/gr28_2.webp"
@@ -2549,7 +2549,7 @@
    }
   ],
   "sheet": "assets/catalog/gr29_sheet.webp",
-  "panel": "assets/catalog/gr29_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr29_1.webp",
    "assets/catalog/gr29_2.webp"
@@ -2587,7 +2587,7 @@
    }
   ],
   "sheet": "assets/catalog/gr30_sheet.webp",
-  "panel": "assets/catalog/gr30_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr30_1.webp",
    "assets/catalog/gr30_2.webp"
@@ -2625,7 +2625,7 @@
    }
   ],
   "sheet": "assets/catalog/gr31_sheet.webp",
-  "panel": "assets/catalog/gr31_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr31_1.webp",
    "assets/catalog/gr31_2.webp"
@@ -2663,7 +2663,7 @@
    }
   ],
   "sheet": "assets/catalog/gr32_sheet.webp",
-  "panel": "assets/catalog/gr32_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr32_1.webp",
    "assets/catalog/gr32_2.webp"
@@ -2705,7 +2705,7 @@
    }
   ],
   "sheet": "assets/catalog/gr33_sheet.webp",
-  "panel": "assets/catalog/gr33_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr33_1.webp",
    "assets/catalog/gr33_2.webp"
@@ -2743,7 +2743,7 @@
    }
   ],
   "sheet": "assets/catalog/gr34_sheet.webp",
-  "panel": "assets/catalog/gr34_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr34_1.webp",
    "assets/catalog/gr34_2.webp"
@@ -2777,7 +2777,7 @@
    }
   ],
   "sheet": "assets/catalog/gr35_sheet.webp",
-  "panel": "assets/catalog/gr35_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr35_1.webp",
    "assets/catalog/gr35_2.webp"
@@ -2811,7 +2811,7 @@
    }
   ],
   "sheet": "assets/catalog/gr36_sheet.webp",
-  "panel": "assets/catalog/gr36_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr36_1.webp",
    "assets/catalog/gr36_2.webp"
@@ -2849,7 +2849,7 @@
    }
   ],
   "sheet": "assets/catalog/gr37_sheet.webp",
-  "panel": "assets/catalog/gr37_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr37_1.webp",
    "assets/catalog/gr37_2.webp"
@@ -2891,7 +2891,7 @@
    }
   ],
   "sheet": "assets/catalog/gr38_sheet.webp",
-  "panel": "assets/catalog/gr38_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gr38_1.webp",
    "assets/catalog/gr38_2.webp"
@@ -2933,7 +2933,7 @@
    }
   ],
   "sheet": "assets/catalog/gb01_sheet.webp",
-  "panel": "assets/catalog/gb01_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb01_1.webp",
    "assets/catalog/gb01_2.webp"
@@ -2971,7 +2971,7 @@
    }
   ],
   "sheet": "assets/catalog/gb02_sheet.webp",
-  "panel": "assets/catalog/gb02_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb02_1.webp",
    "assets/catalog/gb02_2.webp"
@@ -3009,7 +3009,7 @@
    }
   ],
   "sheet": "assets/catalog/gb03_sheet.webp",
-  "panel": "assets/catalog/gb03_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb03_1.webp",
    "assets/catalog/gb03_2.webp"
@@ -3051,7 +3051,7 @@
    }
   ],
   "sheet": "assets/catalog/gb04_sheet.webp",
-  "panel": "assets/catalog/gb04_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb04_1.webp",
    "assets/catalog/gb04_2.webp"
@@ -3093,7 +3093,7 @@
    }
   ],
   "sheet": "assets/catalog/gb05_sheet.webp",
-  "panel": "assets/catalog/gb05_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb05_1.webp",
    "assets/catalog/gb05_2.webp"
@@ -3131,7 +3131,7 @@
    }
   ],
   "sheet": "assets/catalog/gb06_sheet.webp",
-  "panel": "assets/catalog/gb06_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb06_1.webp",
    "assets/catalog/gb06_2.webp"
@@ -3173,7 +3173,7 @@
    }
   ],
   "sheet": "assets/catalog/gb07_sheet.webp",
-  "panel": "assets/catalog/gb07_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb07_1.webp",
    "assets/catalog/gb07_2.webp"
@@ -3211,7 +3211,7 @@
    }
   ],
   "sheet": "assets/catalog/gb08_sheet.webp",
-  "panel": "assets/catalog/gb08_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb08_1.webp",
    "assets/catalog/gb08_2.webp"
@@ -3253,7 +3253,7 @@
    }
   ],
   "sheet": "assets/catalog/gb09_sheet.webp",
-  "panel": "assets/catalog/gb09_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb09_1.webp",
    "assets/catalog/gb09_2.webp"
@@ -3291,7 +3291,7 @@
    }
   ],
   "sheet": "assets/catalog/gb10_sheet.webp",
-  "panel": "assets/catalog/gb10_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb10_1.webp",
    "assets/catalog/gb10_2.webp"
@@ -3333,7 +3333,7 @@
    }
   ],
   "sheet": "assets/catalog/gb11_sheet.webp",
-  "panel": "assets/catalog/gb11_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb11_1.webp",
    "assets/catalog/gb11_2.webp"
@@ -3371,7 +3371,7 @@
    }
   ],
   "sheet": "assets/catalog/gb12_sheet.webp",
-  "panel": "assets/catalog/gb12_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb12_1.webp",
    "assets/catalog/gb12_2.webp"
@@ -3409,7 +3409,7 @@
    }
   ],
   "sheet": "assets/catalog/gb13_sheet.webp",
-  "panel": "assets/catalog/gb13_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb13_1.webp",
    "assets/catalog/gb13_2.webp"
@@ -3447,7 +3447,7 @@
    }
   ],
   "sheet": "assets/catalog/gb14_sheet.webp",
-  "panel": "assets/catalog/gb14_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb14_1.webp",
    "assets/catalog/gb14_2.webp"
@@ -3489,7 +3489,7 @@
    }
   ],
   "sheet": "assets/catalog/gb15_sheet.webp",
-  "panel": "assets/catalog/gb15_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb15_1.webp",
    "assets/catalog/gb15_2.webp"
@@ -3527,7 +3527,7 @@
    }
   ],
   "sheet": "assets/catalog/gb16_sheet.webp",
-  "panel": "assets/catalog/gb16_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb16_1.webp",
    "assets/catalog/gb16_2.webp"
@@ -3569,7 +3569,7 @@
    }
   ],
   "sheet": "assets/catalog/gb17_sheet.webp",
-  "panel": "assets/catalog/gb17_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb17_1.webp",
    "assets/catalog/gb17_2.webp"
@@ -3607,7 +3607,7 @@
    }
   ],
   "sheet": "assets/catalog/gb18_sheet.webp",
-  "panel": "assets/catalog/gb18_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb18_1.webp",
    "assets/catalog/gb18_2.webp"
@@ -3645,7 +3645,7 @@
    }
   ],
   "sheet": "assets/catalog/gb19_sheet.webp",
-  "panel": "assets/catalog/gb19_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb19_1.webp",
    "assets/catalog/gb19_2.webp"
@@ -3683,7 +3683,7 @@
    }
   ],
   "sheet": "assets/catalog/gb20_sheet.webp",
-  "panel": "assets/catalog/gb20_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb20_1.webp",
    "assets/catalog/gb20_2.webp"
@@ -3725,7 +3725,7 @@
    }
   ],
   "sheet": "assets/catalog/gb21_sheet.webp",
-  "panel": "assets/catalog/gb21_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb21_1.webp",
    "assets/catalog/gb21_2.webp"
@@ -3763,7 +3763,7 @@
    }
   ],
   "sheet": "assets/catalog/gb22_sheet.webp",
-  "panel": "assets/catalog/gb22_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb22_1.webp",
    "assets/catalog/gb22_2.webp"
@@ -3801,7 +3801,7 @@
    }
   ],
   "sheet": "assets/catalog/gb23_sheet.webp",
-  "panel": "assets/catalog/gb23_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb23_1.webp",
    "assets/catalog/gb23_2.webp"
@@ -3839,7 +3839,7 @@
    }
   ],
   "sheet": "assets/catalog/gb24_sheet.webp",
-  "panel": "assets/catalog/gb24_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb24_1.webp",
    "assets/catalog/gb24_2.webp"
@@ -3877,7 +3877,7 @@
    }
   ],
   "sheet": "assets/catalog/gb25_sheet.webp",
-  "panel": "assets/catalog/gb25_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb25_1.webp",
    "assets/catalog/gb25_2.webp"
@@ -3915,7 +3915,7 @@
    }
   ],
   "sheet": "assets/catalog/gb26_sheet.webp",
-  "panel": "assets/catalog/gb26_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb26_1.webp",
    "assets/catalog/gb26_2.webp"
@@ -3953,7 +3953,7 @@
    }
   ],
   "sheet": "assets/catalog/gb27_sheet.webp",
-  "panel": "assets/catalog/gb27_panel.webp",
+  "panel": "",
   "photos": [
    "assets/catalog/gb27_1.webp",
    "assets/catalog/gb27_2.webp"

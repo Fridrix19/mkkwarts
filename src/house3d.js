@@ -27,16 +27,29 @@ function canvasTex(w, h, draw) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
+/* Жесты не должны «ловить» страницу: одним пальцем вверх-вниз листается сайт, вбок крутится модель,
+   двумя пальцами — масштаб. Колесо мыши приближает только после клика по модели (или с Ctrl). */
+function pageFriendly(el) {
+  let active = false, full = false;
+  const apply = () => { el.style.touchAction = full ? 'none' : 'pan-y'; };
+  apply();
+  el.addEventListener('pointerdown', () => { active = true; });
+  el.addEventListener('pointerleave', () => { active = false; });
+  el.addEventListener('wheel', e => { if (!active && !full && !e.ctrlKey) e.stopImmediatePropagation(); }, { capture: true });
+  const two = e => { if (e.touches.length > 1) e.preventDefault(); };
+  el.addEventListener('touchstart', two, { passive: false }); el.addEventListener('touchmove', two, { passive: false });
+  return { setFull(v) { full = v; apply(); } };
+}
+
 function mount(container, cb) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   container.appendChild(renderer.domElement);
-  renderer.domElement.style.touchAction = 'none';
 
   const scene = new THREE.Scene();
   scene.background = canvasTex(4, 256, (x, w, h) => {
@@ -53,6 +66,7 @@ function mount(container, cb) {
   controls.maxPolarAngle = Math.PI / 2 - 0.04;
   controls.minPolarAngle = 0.15;
   controls.rotateSpeed = 0.7;
+  const gestures = pageFriendly(renderer.domElement);
 
   scene.add(new THREE.HemisphereLight(0xe4eef8, 0x5f7046, 1.25));
   const sun = new THREE.DirectionalLight(0xfff3e2, 2.3);
@@ -230,16 +244,22 @@ function mount(container, cb) {
   function frame(viewName, instant) {
     const h = house;
     const size = Math.max(h.L, h.W, h.H + h.roofH + PLINTH);
-    const dist = size * 1.55 + 4;
+    const dist = (size * 1.35 + 3.5) * Math.max(1, 1.4 / camera.aspect);
     const ty = (PLINTH + h.H + h.roofH) * 0.38;
     const dirs = { front: [0, 0.18, 1], right: [1, 0.18, 0], back: [0, 0.18, -1], left: [-1, 0.18, 0], iso: [0.8, 0.3, 1] };
     const d = new THREE.Vector3(...(dirs[viewName] || dirs.iso)).normalize().multiplyScalar(dist);
     const target = new THREE.Vector3(0, ty, 0);
-    controls.minDistance = size * 0.8 + 2; controls.maxDistance = dist * 2.2;
+    lastView = viewName;
+    controls.minDistance = Math.hypot(h.L, h.W) / 2 + 0.9; controls.maxDistance = dist * 1.7;
     if (instant) { camera.position.copy(target).add(d); controls.target.copy(target); controls.update(); return; }
     anim = { t: 0, from: camera.position.clone(), to: target.clone().add(d), tFrom: controls.target.clone(), tTo: target };
   }
-  let anim = null;
+  let anim = null, lastView = 'iso';
+  function zoom(k) {
+    const v = camera.position.clone().sub(controls.target);
+    const d = Math.max(controls.minDistance, Math.min(controls.maxDistance, v.length() * k));
+    anim = { t: 0, from: camera.position.clone(), to: controls.target.clone().add(v.setLength(d)), tFrom: controls.target.clone(), tTo: controls.target.clone() };
+  }
 
   // ---- перетаскивание проёмов ----
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -265,8 +285,10 @@ function mount(container, cb) {
   const el = renderer.domElement;
   el.addEventListener('pointerdown', e => {
     setNdc(e); downAt = { x: e.clientX, y: e.clientY };
+    anim = null;
     const id = hitOpening();
-    if (!id) return;
+    // пальцем проёмы не двигаем: на телефоне люди крутят дом и случайно сдвигали окна. Касание только выделяет.
+    if (!id || e.pointerType === 'touch') return;
     const op = house.openings.find(o => o.id === id);
     const lp = wallLocalHit(op.wall);
     if (!lp) return;
@@ -276,6 +298,7 @@ function mount(container, cb) {
     select(id, true);
   });
   el.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
     setNdc(e);
     if (!drag) { el.style.cursor = hitOpening() ? 'grab' : ''; return; }
     el.style.cursor = 'grabbing';
@@ -291,8 +314,9 @@ function mount(container, cb) {
     if (drag) {
       if (drag.moved) cb.onChange && cb.onChange(drag.op, false);
       drag = null; controls.enabled = true; el.style.cursor = '';
-    } else if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 5) {
-      setNdc(e); if (!hitOpening() && selected) select(null, true);
+    } else if (downAt && e.type === 'pointerup' && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < (e.pointerType === 'touch' ? 10 : 5)) {
+      setNdc(e); const id = hitOpening();
+      if (id && e.pointerType === 'touch') select(id, true); else if (!id && selected) select(null, true);
     }
     downAt = null;
   };
@@ -346,14 +370,15 @@ function mount(container, cb) {
     setHouse(h, opts) {
       const first = !house;
       house = h; build();
+      if (first) resize();
       if (first || (opts && opts.reframe)) frame((opts && opts.view) || 'iso', first);
-      if (first) { resize(); loop(); }
+      if (first) loop();
     },
     setMaterial(o) {
-      const key = JSON.stringify([o.palette, o.series && o.series.id, o.mortar, (o.grads || []).map(g => g.color)]);
+      const key = JSON.stringify([o.palette, o.series && o.series.id, o.mortar, (o.grads || []).map(g => g.color), !!window.Bricks.relief]);
       if (key === texKey) return; texKey = key;
-      const ppm = 220;
-      const c = window.Bricks.wallTexture({ ...o, ppm, wPx: 3 * ppm, hPx: 2 * ppm, seed: 5, tile: true });
+      const ppm = 280;
+      const c = window.Bricks.wallTexture({ ...o, ppm, wPx: 5 * ppm, hPx: 3 * ppm, seed: 5, tile: true });
       const t = new THREE.CanvasTexture(c);
       t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -362,6 +387,9 @@ function mount(container, cb) {
       brickMat.map = t; brickMat.needsUpdate = true;
     },
     view(name) { frame(name); },
+    zoom,
+    /** Полноэкранный режим на телефоне: все жесты — модели; кадр подгоняем под новый размер. */
+    setFull(v) { gestures.setFull(v); setTimeout(() => { resize(); frame(lastView); }, 60); },
     select(id) { select(id, false); },
     rebuild() { build(); },
     snapshot() { renderer.render(scene, camera); return renderer.domElement.toDataURL('image/jpeg', 0.85); },
@@ -369,9 +397,171 @@ function mount(container, cb) {
   };
 }
 
+/* ---------- один кирпич и лист на сетке ---------- */
+const hash = (x, y, s) => { const v = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
+function noise(x, y, s) {
+  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+  const a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+const rgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+
+function mountBrick(container, opts) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+  container.appendChild(renderer.domElement);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, 0.1, 200);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.enablePan = false; controls.rotateSpeed = 0.8;
+  pageFriendly(renderer.domElement);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x7a6c60, 1.7));
+  const key = new THREE.DirectionalLight(0xfff1df, 4); key.position.set(-7, 5, 3.2); scene.add(key); // скользящий свет: рельеф читается
+  const rim = new THREE.DirectionalLight(0xdfe9ff, 0.9); rim.position.set(6, -2, 5); scene.add(rim);
+
+  const root = new THREE.Group(); scene.add(root);
+  let data = null, mode = 'one', bend = 0, parts = [], width = 2.4, touched = false;
+  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  renderer.domElement.addEventListener('pointerdown', () => { touched = true; });
+
+  let grain = null, waiting = !!opts.relief; // первый показ — сразу с рельефом
+  if (opts.relief) { const im = new Image(); im.onload = () => { grain = im; readHeights(); waiting = false; if (data) { resize(); build(true); } };
+    im.onerror = () => { waiting = false; if (data) { resize(); build(true); } }; im.src = opts.relief; }
+
+  // Высоты берём с того же снимка: тёмные складки — впадины, светлое — выступы.
+  let H = null; const HW = 256, HH = 69;
+  function readHeights() {
+    const c = document.createElement('canvas'); c.width = HW; c.height = HH; const x = c.getContext('2d', { willReadFrequently: true });
+    x.imageSmoothingQuality = 'high'; x.drawImage(grain, 0, 0, HW, HH);
+    const d = x.getImageData(0, 0, HW, HH).data, a = new Float32Array(HW * HH); H = new Float32Array(HW * HH);
+    for (let i = 0; i < a.length; i++) a[i] = d[i * 4] / 255;
+    for (let y = 0; y < HH; y++) for (let q = 0; q < HW; q++) { // сглаживаем зерно, оставляем складки
+      let sum = 0, n = 0;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const yy = y + dy, xx = q + dx; if (yy >= 0 && yy < HH && xx >= 0 && xx < HW) { sum += a[yy * HW + xx]; n++; } }
+      H[y * HW + q] = sum / n;
+    }
+  }
+  const heightAt = (u, v) => H ? H[Math.min(HH - 1, Math.max(0, Math.round((1 - v) * (HH - 1)))) * HW + Math.min(HW - 1, Math.max(0, Math.round(u * (HW - 1))))] : 0.5;
+
+  /** Цвет кирпича: оттенки палитры перетекают друг в друга, впадины темнее, сверху — снимок настоящего зерна. */
+  function texture(seed, wCm, hCm, px) {
+    const w = px, h = Math.max(16, Math.round(px * hCm / wCm)), sw = 128, sh = Math.max(8, Math.round(128 * hCm / wCm));
+    const pal = data.palette.length ? data.palette : [{ c: '#8a5a44', w: 1 }];
+    const tot = pal.reduce((s, p) => s + (p.w || 1), 0);
+    const pick = r => { let t = r * tot; for (const p of pal) { t -= p.w || 1; if (t <= 0) return rgb(p.c); } return rgb(pal[0].c); };
+    const A = pick(hash(seed, 1, 2)), B = pick(hash(seed, 7, 4));
+    const small = document.createElement('canvas'); small.width = sw; small.height = sh;
+    const sx = small.getContext('2d'), id = sx.createImageData(sw, sh);
+    const g = (data.grads || []).length ? rgb(data.grads[seed % data.grads.length].color) : null;
+    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+      const cx = x / sw * wCm, cy = (1 - y / sh) * hCm, i = (y * sw + x) * 4;
+      const m = Math.max(0, Math.min(1, noise(cx * 0.35, cy * 0.5, seed + 20) * 1.5 - 0.35)) * 0.8;
+      const shade = 0.96 + 0.16 * noise(cx * 0.8, cy * 1.2, seed + 11);
+      let gk = 0;
+      if (g) gk = Math.max(0, Math.min(0.9, 1.15 - x / sw * 2 + noise(cx * 0.6, cy * 0.8, seed + 40) * 0.5));
+      for (let c = 0; c < 3; c++) { let v = A[c] + (B[c] - A[c]) * m; v += ((g ? g[c] : v) - v) * gk; id.data[i + c] = Math.min(255, v * shade); }
+      id.data[i + 3] = 255;
+    }
+    sx.putImageData(id, 0, 0);
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+    x.imageSmoothingQuality = 'high'; x.drawImage(small, 0, 0, w, h);
+    if (grain) { x.globalCompositeOperation = 'overlay'; x.globalAlpha = 0.85; x.drawImage(grain, 0, 0, w, h); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    return t;
+  }
+  let bump = null;
+  function bumpTex() {
+    if (!grain) return null;
+    if (!bump) { bump = new THREE.Texture(grain); bump.needsUpdate = true; }
+    return bump;
+  }
+
+  function brickMesh(w, h, x0, y0, seed, mat, nx) {
+    const T = 0.045;
+    const geo = new THREE.BoxGeometry(w, h, T, nx, Math.max(4, Math.round(nx * h / w)), 1);
+    const p = geo.attributes.position, uv = geo.attributes.uv;
+    const fx = seed % 2, fy = seed % 3 === 1; // соседние кирпичи листа не повторяют друг друга
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i);
+      const u = fx ? x / w + 0.5 : 0.5 - x / w, v = fy ? 0.5 - y / h : y / h + 0.5; uv.setXY(i, u, v);
+      if (p.getZ(i) > 0) {
+        const cx = (x + w / 2) * 10, cy = (y + h / 2) * 10;
+        const edge = Math.min(w / 2 - Math.abs(x), h / 2 - Math.abs(y)) * 10;       // к краю кирпич тоньше и неровный
+        const chip = Math.min(1, 0.35 + edge / (0.25 + 0.5 * noise(cx * 1.3, cy * 1.3, seed + 60)));
+        p.setZ(i, T / 2 + (0.02 + 0.07 * (heightAt(u, v) - 0.3)) * chip - 0.012 * (1 - chip));
+      }
+      p.setX(i, p.getX(i) + x0); p.setY(i, y + y0);
+    }
+    const m = new THREE.Mesh(geo, mat); m.userData.base = p.array.slice(); root.add(m); parts.push(m);
+  }
+
+  function clear() { parts.forEach(m => { m.geometry.dispose(); if (m.material.map) m.material.map.dispose(); m.material.dispose(); }); root.clear(); parts = []; }
+
+  function build(reframe) {
+    clear();
+    const bw = (data.series.brick_w || 240) / 100, bh = (data.series.brick_h || 71) / 100, j = 0.11;
+    const mat = (seed, px) => new THREE.MeshStandardMaterial({ map: texture(seed, bw * 10, bh * 10, px), bumpMap: bumpTex(), bumpScale: 2.2, roughness: 0.62, metalness: 0.02 });
+    if (mode === 'one') { width = bw; brickMesh(bw, bh, 0, 0, 3, mat(3, 1024), 260); } else {
+      const rows = Math.max(4, Math.min(8, Math.round(4.2 / (bh + j)))), cols = 3;
+      const mats = [1, 2, 3, 4, 5, 6].map(s => mat(s, 512));
+      width = cols * (bw + j) + bw / 2;
+      const H = rows * (bh + j);
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const seed = 1 + (r * 5 + c * 2) % 6;
+        brickMesh(bw, bh, -width / 2 + bw / 2 + c * (bw + j) + (r % 2 ? bw / 2 : 0) + j / 2, -H / 2 + (r + 0.5) * (bh + j), seed, mats[seed - 1], 46);
+      }
+      const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d');
+      x.fillStyle = '#efe8da'; x.fillRect(0, 0, 64, 13); x.fillRect(0, 0, 13, 64); x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(13, 11, 51, 2); x.fillRect(11, 13, 2, 51);
+      const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+      const mw = width - 0.06, mh = H - 0.04; t.repeat.set(Math.round(mw / 0.06), Math.round(mh / 0.06));
+      const geo = new THREE.PlaneGeometry(mw, mh, 90, 1); geo.translate(0, 0, -0.026);
+      const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: t, transparent: true, side: THREE.DoubleSide, roughness: 0.9 }));
+      mesh.userData.base = geo.attributes.position.array.slice(); root.add(mesh); parts.push(mesh);
+    }
+    applyBend(); if (reframe) frame();
+  }
+  function applyBend() {
+    const ang = bend * (mode === 'one' ? 1.5 : 2.4), k = ang / width;
+    for (const m of parts) {
+      const p = m.geometry.attributes.position, b = m.userData.base;
+      for (let i = 0; i < p.count; i++) {
+        const x = b[i * 3], z = b[i * 3 + 2];
+        if (k < 1e-4) p.setXYZ(i, x, b[i * 3 + 1], z);
+        else { const R = 1 / k, a = x * k; p.setXYZ(i, (R + z) * Math.sin(a), b[i * 3 + 1], (R + z) * Math.cos(a) - R * (1 + Math.cos(ang / 2)) / 2); }
+      }
+      p.needsUpdate = true; m.geometry.computeVertexNormals(); m.geometry.computeBoundingSphere();
+    }
+  }
+  function frame() {
+    const h = mode === 'one' ? 1.2 : 4.6;
+    const d = Math.max(width / camera.aspect, h) * 0.5 / Math.tan(14 * Math.PI / 180) * (mode === 'one' ? 1.26 : 1.18);
+    controls.minDistance = mode === 'one' ? 1.7 : 3; controls.maxDistance = d * 1.5;
+    camera.position.set(-0.32, 0.3, 1).setLength(d); controls.target.set(0, 0, 0); controls.update();
+  }
+  function resize() {
+    const w = container.clientWidth, h = container.clientHeight; if (!w || !h) return;
+    const was = camera.aspect; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    if (data && Math.abs(was - camera.aspect) > 0.05) frame();
+  }
+  new ResizeObserver(resize).observe(container);
+  let visible = true; new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(container);
+  (function loop(t) {
+    requestAnimationFrame(loop); if (!visible || !data) return;
+    if (!still) { const to = touched ? 0 : Math.sin((t || 0) / 1700) * 0.28; root.rotation.y += (to - root.rotation.y) * 0.06; }
+    controls.update(); renderer.render(scene, camera);
+    if (opts.onReady && parts.length) { opts.onReady(); opts.onReady = null; }
+  })(0);
+  return {
+    set(o) { const first = !data; data = o; if (waiting) return; if (first) resize(); build(first); },
+    mode(m) { mode = m; if (!waiting) build(true); },
+    bend(v) { bend = v; touched = true; if (!waiting) applyBend(); },
+  };
+}
+
 function supported() {
   try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; }
 }
 
-window.House3D = { mount, supported };
+window.House3D = { mount, mountBrick, supported };
 window.dispatchEvent(new Event('house3d-ready'));

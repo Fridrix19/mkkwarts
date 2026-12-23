@@ -7,6 +7,9 @@
   const num = (v, d = 0) => Number(v || 0).toLocaleString('ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d });
   const m2 = v => num(v, v % 1 ? (Math.round(v * 10) === v * 10 ? 1 : 2) : 0);
   const P = S.pricing;
+  const CFG = S.calc || {};
+  const { toast, menu, full, isPhone } = window.UI;
+  const HM = window.HouseModel;
   const SERIES = Object.fromEntries(S.series.map(s => [s.id, s]));
   const BY_ID = Object.fromEntries(COLORS.map(c => [c.id, c]));
   const GRADS = Object.fromEntries(S.gradients.map(g => [g.id, g]));
@@ -30,9 +33,24 @@
   }
 
   /* ---------- примерка ---------- */
-  const viz = { series: COLORS[0] ? COLORS[0].series : 'klinker', color: null, grads: [], mortar: '#d9d4cc', scene: 'house' };
+  const viz = { series: COLORS[0] ? COLORS[0].series : 'klinker', color: null, grads: [], mortar: ((CFG.mortars || [])[0] || {}).color || '#d9d4cc', scene: 'house' };
   const canvas = $('#vizCanvas');
   viz.color = (COLORS.find(c => c.series === viz.series) || COLORS[0] || {}).id;
+
+  // Расчёт хранится в браузере: можно уйти смотреть цвета, закрыть сайт и вернуться.
+  const KEY = 'mk_calc_1';
+  const saved = (() => {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY)); if (!d || !d.house || !Array.isArray(d.positions)) return null;
+      d.positions = d.positions.filter(p => BY_ID[p.color]).map(p => ({ color: p.color, area: Math.max(0, +p.area || 0), gradients: (p.gradients || []).filter(g => GRADS[g]) }));
+      return d.positions.length ? d : null;
+    } catch (e) { return null; }
+  })();
+  let touched = !!saved, ready = false;
+  function persist() {
+    if (!ready || !touched) return;
+    try { localStorage.setItem(KEY, JSON.stringify({ house, positions: calc.positions, mode: calc.mode, waste: hIn('#hWaste'), viz: { color: viz.color, grads: viz.grads, mortar: viz.mortar } })); } catch (e) { /* память браузера закрыта — просто не сохраняем */ }
+  }
 
   function renderSeriesSeg(el, current, onPick, withAll) {
     const items = (withAll ? [{ id: '', name: 'Все' }] : []).concat(S.series.filter(s => COLORS.some(c => c.series === s.id)));
@@ -44,24 +62,44 @@
     if (!p.length) return 'background:#999';
     return `background:linear-gradient(135deg,${p.map((x, i) => `${x} ${i * 100 / p.length}% ${(i + 1) * 100 / p.length}%`).join(',')})`;
   }
+  /** Кнопка цвета: образец, код и оттенок. Открывает общий выбор цвета. */
+  function cpick(btn, id) {
+    const c = BY_ID[id]; if (!c) return;
+    btn.innerHTML = `<i style="${swatchStyle(c)}"></i><span><b>${esc(c.code)}${c.name ? ' ' + esc(c.name) : ''}</b><small>${esc((SERIES[c.series] || {}).name || '')}${c.tone ? ' · ' + esc(c.tone.toLowerCase()) : ''}</small></span>`;
+    btn.setAttribute('aria-label', 'Выбрать цвет. Сейчас ' + colorTitle(c)); btn.setAttribute('aria-haspopup', 'dialog');
+  }
+  function pickColor(current, cb) {
+    const m = $('#pickModal'); let ser = (BY_ID[current] || COLORS[0]).series;
+    const draw = () => {
+      renderSeriesSeg($('#pickSeries'), ser, id => { ser = id; draw(); });
+      const grid = $('#pickGrid');
+      grid.innerHTML = COLORS.filter(c => c.series === ser).map(c => `<button data-id="${c.id}" class="${c.id === current ? 'is-on' : ''}" aria-pressed="${c.id === current}"><img src="${esc(c.sheet || (c.photos || [])[0] || '')}" alt="" loading="lazy"><b>${esc(c.code)}</b><small>${esc(c.name || c.tone || '')}</small></button>`).join('');
+      $$('button', grid).forEach(b => b.addEventListener('click', () => { m.close(); cb(b.dataset.id); }));
+      grid.scrollTop = 0; const on = $('.is-on', grid); if (on) on.scrollIntoView({ block: 'center' });
+    };
+    m.showModal(); draw();
+  }
   function renderViz() {
     renderSeriesSeg($('#vizSeries'), viz.series, id => {
       viz.series = id; const first = COLORS.find(c => c.series === id); if (first) viz.color = first.id; renderViz();
     });
     const list = COLORS.filter(c => c.series === viz.series);
     $('#vizSwatches').innerHTML = list.map(c => `<button class="sw${c.id === viz.color ? ' is-on' : ''}" data-id="${c.id}" title="${esc(colorTitle(c))}" style="${swatchStyle(c)}"><span>${esc(c.code)}</span></button>`).join('');
-    $$('#vizSwatches .sw').forEach(b => b.addEventListener('click', () => { viz.color = b.dataset.id; renderViz(); }));
+    $$('#vizSwatches .sw').forEach(b => b.addEventListener('click', () => { touched = true; const st = $('#vizSwatches').scrollTop; viz.color = b.dataset.id; renderViz(); $('#vizSwatches').scrollTop = st; }));
     $('#vizGrad').innerHTML = S.gradients.map(g => `<button class="chip${viz.grads.includes(g.id) ? ' is-on' : ''}" data-id="${g.id}"><i style="background:${esc(g.color)}"></i>${esc(g.name)}</button>`).join('');
     $$('#vizGrad .chip').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.id; viz.grads = viz.grads.includes(id) ? viz.grads.filter(x => x !== id) : viz.grads.concat(id); renderViz();
     }));
     const c = BY_ID[viz.color];
     $('#vizColorName').textContent = c ? colorTitle(c) : '';
-    renderVizPrice();
+    cpick($('#quickColor'), viz.color); cpick($('#brickColor'), viz.color);
+    if (brick) brick.set(matOf(c));
+    renderVizPrice(); persist();
     $('#vizLabel').textContent = c ? colorTitle(c) + (viz.grads.length ? ' + ' + viz.grads.map(g => GRADS[g].name.toLowerCase()).join(', ') : '') + ' · оттенок на экране примерный' : '';
     draw();
   }
-  let raf;
+  $('#quickColor').addEventListener('click', () => pickColor(viz.color, id => { touched = true; viz.series = BY_ID[id].series; viz.color = id; renderViz(); }));
+  let raf, brick = null;
   const matOf = c => ({ palette: c.palette, series: SERIES[c.series], mortar: viz.mortar, grads: viz.grads.map(g => GRADS[g]) });
   function draw() {
     cancelAnimationFrame(raf);
@@ -70,8 +108,8 @@
       const use3d = viz.scene === 'house' && h3d;
       $('#house3d').hidden = !(viz.scene === 'house' && !no3d);
       canvas.hidden = !!(use3d || (viz.scene === 'house' && !no3d));
-      $('#vizViews').hidden = $('#vizHint').hidden = !use3d;
-      if (!use3d) $('#opBar').hidden = true;
+      $('#vizViews').hidden = $('.viz__zoom').hidden = $('#vizMore').hidden = !use3d;
+      if (!use3d) $('#opBar').hidden = true; else renderOpBar();
       if (use3d) h3d.setMaterial(matOf(c));
       else if (viz.scene === 'wall' || no3d) Bricks.render(canvas, viz.scene, matOf(c));
     });
@@ -81,17 +119,23 @@
   }));
 
   /* ---------- 3D-конструктор дома ---------- */
-  const HM = window.HouseModel;
   const house = HM.create();
+  if (saved) { Object.keys(house).forEach(k => { if (typeof saved.house[k] === typeof house[k]) house[k] = saved.house[k]; }); HM.reflow(house); }
   const WALL_NAME = Object.fromEntries(HM.WALLS.map(w => [w.id, w.name]));
   let h3d = null, no3d = false, opWall = 'front', selId = null;
 
   function load3d() {
     if (h3d || no3d || load3d.busy) return; load3d.busy = true;
-    const fail = () => { no3d = true; $('#house3dLoading').remove(); $('[data-scene="house"]').textContent = 'Дом'; draw(); };
+    const fail = () => { no3d = true; $('#house3dLoading').remove(); $('#brick').hidden = true; draw(); };
     const start = () => {
       if (!window.House3D || !House3D.supported()) return fail();
       try {
+        if (!$('#brick').hidden) {
+          brick = House3D.mountBrick($('#brick3d'), { onReady: () => $('#brickLoading').remove(), relief: window.RELIEF_SRC });
+          brick.set(matOf(BY_ID[viz.color]));
+          brick.mode($('#brickMode .is-on').dataset.m); if (+$('#brickBend').value) brick.bend($('#brickBend').value / 100);
+        }
+        Bricks.loadRelief(window.RELIEF_SRC).then(ok => { if (ok) draw(); });
         h3d = House3D.mount($('#house3d'), {
           onSelect: id => selectOp(id, true),
           onChange: (op, live) => { renderOpBar(); if (!live) { renderOpList(); houseChanged(false); } },
@@ -105,7 +149,31 @@
     const sc = document.createElement('script'); sc.src = window.HOUSE3D_SRC; sc.async = true;
     sc.onload = start; sc.onerror = fail; document.head.appendChild(sc);
   }
-  new IntersectionObserver((es, ob) => { if (es.some(e => e.isIntersecting)) { ob.disconnect(); load3d(); } }, { rootMargin: '600px' }).observe($('#try'));
+  new IntersectionObserver((es, ob) => { if (es.some(e => e.isIntersecting)) { ob.disconnect(); load3d(); } }, { rootMargin: '600px' }).observe($('#brick').hidden ? $('#try') : $('#brick'));
+
+  // кирпич отдельно
+  $$('#brickMode button').forEach(b => b.addEventListener('click', () => { $$('#brickMode button').forEach(x => x.classList.toggle('is-on', x === b)); if (brick) brick.mode(b.dataset.m); }));
+  $('#brickBend').addEventListener('input', e => { $('#brickBendV').textContent = e.target.value + '%'; if (brick) brick.bend(e.target.value / 100); });
+  $('#brickColor').addEventListener('click', () => pickColor(viz.color, id => { touched = true; viz.series = BY_ID[id].series; viz.color = id; renderViz(); }));
+  $('#brickTry').addEventListener('click', () => $('#try').scrollIntoView({ behavior: 'smooth' }));
+
+  // масштаб, виды и меню «ещё»
+  $$('[data-zoom]').forEach(b => b.addEventListener('click', () => h3d && h3d.zoom(+b.dataset.zoom)));
+  $('#vizMore').addEventListener('click', e => menu(e.currentTarget, [
+    ...[['iso', 'Общий вид'], ['front', 'Фасад'], ['right', 'Справа'], ['back', 'Сзади'], ['left', 'Слева']].map(([v, l]) => ({ label: l, v })),
+    { sep: 1 }, { label: 'Сбросить дом', note: 'вернуть размеры и окна по умолчанию', reset: 1 },
+  ], it => {
+    if (!it.reset) { if (h3d) h3d.view(it.v); return; }
+    Object.assign(house, HM.create()); selId = null; writeDims(); houseChanged(true); if (h3d) h3d.view('iso');
+  }, { title: 'Дом' }));
+  // телефон: дом и панель на весь экран
+  function openHouse(pane) {
+    if (pane) $(`#vizPanes [data-pane="${pane}"]`).click();
+    if (!isPhone()) { $('#try').scrollIntoView({ behavior: 'smooth' }); return; }
+    full.open($('#viz'), () => { if (h3d) h3d.setFull(false); });
+    if (h3d) h3d.setFull(true); $('.viz__panel').scrollTop = 0;
+  }
+  $('#quickHouse').addEventListener('click', () => openHouse('house'));
 
   // вкладки панели
   $$('#vizPanes button').forEach(b => b.addEventListener('click', () => {
@@ -137,7 +205,7 @@
     writeDims(srcEl);
     if (removed.length) toast(`Не поместилось и убрано: ${removed.map(o => HM.TYPES[o.type].name.toLowerCase()).join(', ')}`);
     if (selId && !house.openings.some(o => o.id === selId)) selId = null;
-    houseChanged(true);
+    touched = true; houseChanged(true);
   }
   function bindDim(el, k) {
     el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => setDim(k, el.type === 'checkbox' ? el.checked : el.value, el));
@@ -149,7 +217,7 @@
   function houseChanged(rebuild3d, keepList) {
     if (h3d && rebuild3d) { cancelAnimationFrame(rebuildRaf); rebuildRaf = requestAnimationFrame(() => { h3d.setHouse(house); if (selId) h3d.select(selId); }); }
     renderOpWalls(); if (!keepList) renderOpList(); renderOpBar();
-    syncAreas(); updateFirstArea(); renderResult(); renderOpenSummary(); renderVizPrice();
+    syncAreas(); updateFirstArea(); renderResult(); renderOpenSummary(); renderVizPrice(); persist();
   }
 
   // окна и двери
@@ -159,39 +227,50 @@
     const a = HM.areas(house);
     $('#opTotal').textContent = house.openings.length ? `${HM.summary(house)} · ${m2(Math.round(a.open * 10) / 10)} м²` : '';
   }
-  $('#opAdd').innerHTML = Object.entries(HM.TYPES).map(([k, t]) => `<button class="chip" data-add="${k}">+ ${k === 'panoramic' ? 'Панорамное' : t.name}</button>`).join('');
-  $$('#opAdd [data-add]').forEach(b => b.addEventListener('click', () => {
-    const op = HM.add(house, opWall, b.dataset.add);
-    if (!op) { toast(`На стене «${WALL_NAME[opWall]}» нет места — уменьшите проёмы или увеличьте дом`); return; }
-    selId = op.id; houseChanged(true); if (h3d) h3d.view(opWall);
-  }));
+  $('#opAdd').addEventListener('click', e => menu(e.currentTarget, Object.entries(HM.TYPES).map(([k, t]) => ({ label: t.name, note: `${m2(t.w)} × ${m2(t.h)} м`, k })), it => {
+    const op = HM.add(house, opWall, it.k);
+    if (!op) { toast(`На стене «${WALL_NAME[opWall]}» нет места: уменьшите проёмы или увеличьте дом`); return; }
+    touched = true; selId = op.id; houseChanged(true); if (h3d) h3d.view(opWall);
+    const row = $('#opList .op.is-on'); if (row) row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, { title: 'Стена: ' + WALL_NAME[opWall].toLowerCase() }));
+  const ARROW = { l: 'M12 4l-6 6 6 6', r: 'M8 4l6 6-6 6', u: 'M4 12l6-6 6 6', d: 'M4 8l6 6 6-6' };
   function renderOpList() {
     const list = house.openings.filter(o => o.wall === opWall);
     const box = $('#opList');
-    if (!list.length) { box.innerHTML = `<p class="muted small">На этой стене нет окон и дверей. Добавьте кнопками выше.</p>`; return; }
-    box.innerHTML = list.map((o, i) => `<div class="op${o.id === selId ? ' is-on' : ''}" data-id="${o.id}">
-      <button class="op__name" data-pick>${esc(HM.TYPES[o.type].name)} ${list.filter(x => x.type === o.type).length > 1 ? list.filter(x => x.type === o.type).indexOf(o) + 1 : ''}</button>
-      <label class="op__size"><input type="number" inputmode="decimal" step="0.1" min="0.4" value="${o.w}" data-s="w" aria-label="Ширина, м"><span>×</span><input type="number" inputmode="decimal" step="0.1" min="0.4" value="${o.h}" data-s="h" aria-label="Высота, м"><span>м</span></label>
-      <button class="op__del" data-del aria-label="Убрать">Убрать</button>
-    </div>`).join('');
+    if (!list.length) { box.innerHTML = '<p class="muted small">На этой стене пока нет окон и дверей.</p>'; return; }
+    box.innerHTML = list.map(o => {
+      const same = list.filter(x => x.type === o.type), on = o.id === selId, floor = o.type === 'door' || o.type === 'gate';
+      return `<div class="op${on ? ' is-on' : ''}" data-id="${o.id}">
+      <button class="op__head" data-pick aria-expanded="${on}"><b>${esc(HM.TYPES[o.type].name)}${same.length > 1 ? ' ' + (same.indexOf(o) + 1) : ''}</b><span>${m2(o.w)} × ${m2(o.h)} м</span></button>
+      ${on ? `<div class="op__body">
+        <label class="input"><span>Ширина, м</span><input type="number" step="0.1" min="0.4" value="${o.w}" data-s="w"></label>
+        <label class="input"><span>Высота, м</span><input type="number" step="0.1" min="0.4" value="${o.h}" data-s="h"></label>
+        <div class="op__move"><span>Сдвинуть</span>${(floor ? ['l', 'r'] : ['l', 'r', 'u', 'd']).map(k => `<button class="ico" data-mv="${k}" aria-label="${{ l: 'Левее', r: 'Правее', u: 'Выше', d: 'Ниже' }[k]}"><svg viewBox="0 0 20 20"><path d="${ARROW[k]}"/></svg></button>`).join('')}<button class="op__del" data-del>Удалить</button></div>
+      </div>` : ''}</div>`;
+    }).join('');
     $$('.op', box).forEach(row => {
       const op = house.openings.find(o => o.id === row.dataset.id);
+      const size = () => { $('.op__head span', row).textContent = `${m2(op.w)} × ${m2(op.h)} м`; };
       $('[data-pick]', row).addEventListener('click', () => selectOp(op.id === selId ? null : op.id));
       $$('[data-s]', row).forEach(inp => {
-        // список не перерисовываем, пока человек в поле: иначе стрелки и ввод «теряются»
-        inp.addEventListener('focus', () => { if (selId !== op.id) selectOp(op.id, false, true); });
-        inp.addEventListener('input', () => {
-          const v = parseFloat(inp.value.replace(',', '.'));
-          if (isFinite(v) && v >= 0.4) resizeOp(op, inp.dataset.s, v, true);
-        });
-        inp.addEventListener('change', () => {
-          const v = parseFloat(inp.value.replace(',', '.'));
-          if (isFinite(v)) resizeOp(op, inp.dataset.s, v, true);
-          inp.value = op[inp.dataset.s]; // показать итоговый размер (с учётом ограничений стены)
-        });
+        // список не перерисовываем, пока человек в поле: иначе кнопки и ввод «теряются»
+        inp.addEventListener('input', () => { const v = parseFloat(inp.value.replace(',', '.')); if (isFinite(v) && v >= 0.4) { resizeOp(op, inp.dataset.s, v, true); size(); } });
+        inp.addEventListener('change', () => { inp.value = op[inp.dataset.s]; }); // итоговый размер с учётом стены
       });
-      $('[data-del]', row).addEventListener('click', () => removeOp(op.id));
+      $$('[data-mv]', row).forEach(b => b.addEventListener('click', () => moveOp(op, b.dataset.mv)));
+      const del = $('[data-del]', row); if (del) del.addEventListener('click', () => removeOp(op.id));
     });
+  }
+  /** Сдвиг кнопками: на 20 см, а если мешает сосед — перепрыгиваем на первое свободное место за ним. */
+  function moveOp(op, dir) {
+    const sx = dir === 'l' ? -0.2 : dir === 'r' ? 0.2 : 0, sy = dir === 'u' ? 0.1 : dir === 'd' ? -0.1 : 0;
+    let last = op;
+    for (let n = 1; n < 200; n++) {
+      const t = HM.fit(house, { ...op, x: op.x + sx * n, y: op.y + sy * n });
+      if (t.x === last.x && t.y === last.y) break; last = t;
+      if (HM.valid(house, t)) { Object.assign(op, t); touched = true; houseChanged(true, true); return; }
+    }
+    toast('Дальше двигать некуда');
   }
   function resizeOp(op, key, v, keepList) {
     const old = { ...op };
@@ -203,9 +282,10 @@
       Object.assign(op, old);
       toast(spot ? 'Не помещается рядом с соседним проёмом — сдвиньте его' : 'Слишком большой проём для этой стены');
     }
-    houseChanged(true, keepList);
+    touched = true; houseChanged(true, keepList);
   }
   function removeOp(id) {
+    touched = true;
     house.openings = house.openings.filter(o => o.id !== id);
     if (selId === id) selId = null;
     houseChanged(true);
@@ -214,7 +294,7 @@
     selId = id;
     const op = house.openings.find(o => o.id === id);
     if (op && op.wall !== opWall) { opWall = op.wall; renderOpWalls(); keepList = false; }
-    if (op && fromScene) { $('#vizPanes [data-pane="house"]').click(); }
+    if (op && fromScene) $('#vizPanes [data-pane="house"]').click();
     if (h3d && !fromScene) h3d.select(id);
     if (keepList) $$('#opList .op').forEach(r => r.classList.toggle('is-on', r.dataset.id === id)); else renderOpList();
     renderOpBar();
@@ -223,7 +303,8 @@
     const bar = $('#opBar'); const op = house.openings.find(o => o.id === selId);
     if (!op || !h3d || viz.scene !== 'house') { bar.hidden = true; return; }
     bar.hidden = false;
-    bar.innerHTML = `<b>${esc(HM.TYPES[op.type].name)}</b><span>${m2(op.w)} × ${m2(op.h)} м · ${esc(WALL_NAME[op.wall].toLowerCase())}</span><button data-bdel>Удалить</button><button data-bclose aria-label="Снять выделение">✕</button>`;
+    bar.innerHTML = `<b>${esc(HM.TYPES[op.type].name)}</b><span>${m2(op.w)} × ${m2(op.h)} м · ${esc(WALL_NAME[op.wall].toLowerCase())}</span><button class="ph-only" data-bedit>Изменить</button><button data-bdel>Удалить</button><button class="ico" data-bclose aria-label="Снять выделение"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg></button>`;
+    $('[data-bedit]', bar).addEventListener('click', () => { opWall = op.wall; renderOpWalls(); renderOpList(); openHouse('house'); });
     $('[data-bdel]', bar).addEventListener('click', () => removeOp(op.id));
     $('[data-bclose]', bar).addEventListener('click', () => { selectOp(null); });
   }
@@ -232,30 +313,31 @@
     const extra = viz.grads.length * P.gradient_surcharge;
     const area = houseNetWithWaste();
     const t = tierFor(area); const price = t ? priceOf(t) + extra : null;
-    $('#vizPrice').innerHTML = price ? `<span>Ваш дом: <b>${m2(area)} м²</b> с запасом ${hIn('#hWaste')}%</span><span>≈ <b>${num(Math.round(price * area))} ₽</b> · ${num(price)} ₽/м²</span>`
-      : `<span>от <b>${num(minPrice + extra)} ₽/м²</b> при большом объёме</span>`;
+    const html = price ? `<b>${num(Math.round(price * area))} ₽</b><span>${m2(area)} м² с запасом ${hIn('#hWaste')}%, ${num(price)} ₽/м²</span>`
+      : `<b>от ${num(minPrice + extra)} ₽/м²</b><span>при большом объёме</span>`;
+    $('#vizPrice').innerHTML = html; $('#quickPrice').innerHTML = html;
   }
 
-  let toastT;
-  function toast(text) {
-    let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
-    t.textContent = text; t.classList.add('is-on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('is-on'), 3200);
-  }
+  $('#vizMortar').innerHTML = (CFG.mortars || []).map(m => `<button class="chip${m.color === viz.mortar ? ' is-on' : ''}" data-mortar="${esc(m.color)}"><i style="background:${esc(m.color)}"></i>${esc(m.name)}</button>`).join('');
   $$('#vizMortar .chip').forEach(b => b.addEventListener('click', () => {
-    viz.mortar = b.dataset.mortar; $$('#vizMortar .chip').forEach(x => x.classList.toggle('is-on', x === b)); draw();
+    touched = true; viz.mortar = b.dataset.mortar; persist(); $$('#vizMortar .chip').forEach(x => x.classList.toggle('is-on', x === b)); draw();
   }));
-  $('#vizToCalc').addEventListener('click', () => { calc.positions[0].color = viz.color; calc.positions[0].gradients = viz.grads.slice(); if (calc.mode !== 'house') $('#calcMode [data-mode=house]').click(); renderCalc(); });
+  $$('[data-to-calc]').forEach(b => b.addEventListener('click', () => {
+    calc.positions[0].color = viz.color; calc.positions[0].gradients = viz.grads.slice(); touched = true;
+    if (calc.mode !== 'house') setMode('house'); else renderCalc();
+    openCalc(3);
+  }));
   $('#vizDetails').addEventListener('click', () => openColor(viz.color));
   function tryOn(id) {
     const c = BY_ID[id]; if (!c) return;
-    viz.series = c.series; viz.color = id; renderViz();
+    touched = true; viz.series = c.series; viz.color = id; renderViz();
     $('#try').scrollIntoView({ behavior: 'smooth' });
   }
 
   /* ---------- калькулятор ---------- */
-  const calc = { mode: 'house', positions: [{ color: viz.color, area: 0, gradients: [] }] };
+  const calc = { mode: saved && saved.mode === 'area' ? 'area' : 'house', positions: saved ? saved.positions : [{ color: viz.color, area: 0, gradients: [] }] };
   const hIn = id => Math.max(0, parseFloat(String($(id).value).replace(',', '.')) || 0);
-  $('#hWaste').value = P.waste_percent;
+  $('#hWaste').value = saved ? saved.waste : P.waste_percent;
   const r1 = v => Math.round(v * 10) / 10;
   function houseNetWithWaste() { return r1(HM.areas(house).net * (1 + hIn('#hWaste') / 100)); }
   function houseArea() {
@@ -268,18 +350,15 @@
   function renderOpenSummary() {
     const el = $('#calcOpenings'); if (!el) return;
     el.innerHTML = house.openings.length
-      ? `<span>Окна и двери с 3D-дома: <b>${esc(HM.summary(house))}</b> — ${m2(r1(HM.areas(house).open))} м²</span><a href="#try" data-goto-3d>Изменить на 3D-доме</a>`
-      : `<span>Окна и двери не заданы — фасад считается целиком.</span><a href="#try" data-goto-3d>Добавить на 3D-доме</a>`;
-    $('[data-goto-3d]', el).addEventListener('click', () => $('#vizPanes [data-pane="house"]').click());
+      ? `<span>Вычитаем: <b>${esc(HM.summary(house))}</b>, ${m2(r1(HM.areas(house).open))} м²</span><button class="link-btn" data-goto-3d>Изменить на доме</button>`
+      : `<span>Окна и двери не заданы — фасад считается целиком.</span><button class="link-btn" data-goto-3d>Добавить на доме</button>`;
+    $('[data-goto-3d]', el).addEventListener('click', () => openHouse('house'));
   }
   function syncAreas() {
     if (calc.mode !== 'house') return;
     const total = houseArea();
     const others = calc.positions.slice(1).reduce((s, p) => s + (p.area || 0), 0);
     calc.positions[0].area = Math.max(0, Math.round((total - others) * 10) / 10);
-  }
-  function colorOptions(sel) {
-    return S.series.map(s => `<optgroup label="${esc(s.name)}">` + COLORS.filter(c => c.series === s.id).map(c => `<option value="${c.id}"${c.id === sel ? ' selected' : ''}>${esc(c.code + (c.name ? ' — ' + c.name : '') + (c.tone ? ' · ' + c.tone.toLowerCase() : ''))}</option>`).join('') + '</optgroup>').join('');
   }
   function compute() {
     const total = calc.positions.reduce((s, p) => s + (p.area || 0), 0);
@@ -303,18 +382,18 @@
       const auto = calc.mode === 'house' && i === 0;
       return `<div class="pos" data-i="${i}">
         ${calc.positions.length > 1 ? `<div class="pos__head"><span>Цвет ${i + 1}</span>${i > 0 ? '<button class="pos__del" data-del>Убрать</button>' : ''}</div>` : ''}
-        <span class="pos__sw" style="${c ? swatchStyle(c) : ''}"></span>
-        <label class="input pos__color"><span>Цвет</span><select data-f="color">${colorOptions(p.color)}</select></label>
-        <label class="input pos__area"><span>${auto ? 'Площадь (остаток)' : 'Площадь, м²'}</span><input type="number" inputmode="decimal" min="0" step="0.1" data-f="area" value="${p.area || ''}" ${auto ? 'readonly' : ''} placeholder="0"></label>
-        <div class="pos__grads">${S.gradients.map(g => `<button class="chip chip--xs${p.gradients.includes(g.id) ? ' is-on' : ''}" data-g="${g.id}" title="+${P.gradient_surcharge} ₽/м²"><i style="background:${esc(g.color)}"></i>${esc(g.name)}</button>`).join('')}</div>
+        <div class="pos__color"><span class="field__label">Цвет</span><button class="cpick" data-color></button></div>
+        <label class="input pos__area"><span>${auto ? 'Площадь, м² <small>остаток</small>' : 'Площадь, м²'}</span><input type="number" min="0" step="1" data-f="area" value="${p.area || ''}" ${auto ? 'readonly' : ''} placeholder="0"></label>
+        <div class="pos__grads"><span class="field__label">Градиент <small>+${num(P.gradient_surcharge)} ₽/м² за оттенок</small></span><div class="chips">${S.gradients.map(g => `<button class="chip chip--xs${p.gradients.includes(g.id) ? ' is-on' : ''}" data-g="${g.id}" aria-pressed="${p.gradients.includes(g.id)}"><i style="background:${esc(g.color)}"></i>${esc(g.name)}</button>`).join('')}</div></div>
       </div>`;
     }).join('');
     $$('.pos', box).forEach(row => {
       const p = calc.positions[+row.dataset.i];
-      $('select', row).addEventListener('change', e => { p.color = e.target.value; renderCalc(); });
+      const cb = $('[data-color]', row); cpick(cb, p.color);
+      cb.addEventListener('click', () => pickColor(p.color, id => { p.color = id; touched = true; renderCalc(); }));
       const a = $('[data-f=area]', row);
-      a.addEventListener('input', () => { p.area = Math.max(0, parseFloat(a.value.replace(',', '.')) || 0); syncAreas(); updateFirstArea(); renderResult(); });
-      $$('[data-g]', row).forEach(b => b.addEventListener('click', () => { const g = b.dataset.g; p.gradients = p.gradients.includes(g) ? p.gradients.filter(x => x !== g) : p.gradients.concat(g); renderCalc(); }));
+      a.addEventListener('input', () => { p.area = Math.max(0, parseFloat(a.value.replace(',', '.')) || 0); touched = true; syncAreas(); updateFirstArea(); if (calc.mode === 'area' && calc.positions.length === 1) $('#hArea').value = p.area || ''; renderResult(); });
+      $$('[data-g]', row).forEach(b => b.addEventListener('click', () => { const g = b.dataset.g; p.gradients = p.gradients.includes(g) ? p.gradients.filter(x => x !== g) : p.gradients.concat(g); touched = true; renderCalc(); }));
       const d = $('[data-del]', row); if (d) d.addEventListener('click', () => { calc.positions.splice(+row.dataset.i, 1); renderCalc(); });
     });
     renderResult();
@@ -323,6 +402,7 @@
   function renderResult() {
     const r = compute();
     const el = $('#calcResult');
+    renderCalcBar(r); persist();
     if (!r.total) { el.innerHTML = '<p class="muted">Введите размеры дома или площадь — здесь появится расчёт.</p>'; return; }
     const rows = r.lines.map(l => `<li><div><b>${esc(l.c ? colorTitle(l.c) : '—')}</b>${l.p.gradients.length ? `<small>+ ${esc(l.p.gradients.map(g => GRADS[g].name.toLowerCase()).join(', '))}</small>` : ''}
       <small>${m2(l.p.area)} м²${l.sheets ? ` · ${l.sheets} лист. ${esc(l.ser.sheet)}` : ''}${l.price ? ` · ${num(l.price)} ₽/м²` : ''}</small>
@@ -334,21 +414,61 @@
       <div class="res__sum"><span>Итого</span><b>${num(r.sum)} ₽</b></div>
       ${P.use_promo && save > 0 ? `<p class="res__save">Экономия по акции: <b>${num(save)} ₽</b> <s>${num(r.sumReg)} ₽</s></p>` : ''}
       ${r.next ? `<p class="res__next">Ещё ${m2(Math.round((r.next.from - r.basis) * 10) / 10)} м² — и цена станет <b>${num(priceOf(r.next))} ₽/м²</b></p>` : ''}
-      <button class="btn btn--block" id="calcSend">Отправить расчёт и получить консультацию</button>
-      <p class="muted small">Расчёт предварительный: точный объём и доставку уточним по телефону.</p>`;
+      <button class="btn btn--block" id="calcSend">${esc(S.texts.calc_send)}</button>
+      <button class="btn btn--ghost btn--block ph-only" id="calcSave">Сохранить и смотреть дальше</button>
+      <p class="muted small">${esc(S.texts.calc_note)}</p>`;
     $('#calcSend').addEventListener('click', () => openLead('Расчёт из калькулятора', true));
+    $('#calcSave').addEventListener('click', () => { touched = true; persist(); full.close(); toast('Расчёт сохранён. Он ждёт вас в нижней кнопке.'); });
   }
-  $$('#calcMode button').forEach(b => b.addEventListener('click', () => {
-    calc.mode = b.dataset.mode; $$('#calcMode button').forEach(x => x.classList.toggle('is-on', x === b));
-    $('#calcHouse').hidden = calc.mode !== 'house';
-    if (calc.mode === 'area' && !calc.positions[0].area) calc.positions[0].area = 0;
+  function setMode(m) {
+    calc.mode = m; $$('#calcMode button').forEach(x => x.classList.toggle('is-on', x.dataset.mode === m));
+    $('#calcHouse').hidden = m !== 'house'; $('#calcArea').hidden = m !== 'area';
+    if (m === 'area') $('#hArea').value = calc.positions.reduce((a, p) => a + (p.area || 0), 0) || '';
     renderCalc();
-  }));
-  $('#hWaste').addEventListener('input', () => { syncAreas(); updateFirstArea(); renderResult(); renderVizPrice(); });
+  }
+  $$('#calcMode button').forEach(b => b.addEventListener('click', () => { touched = true; setMode(b.dataset.mode); }));
+  $('#hArea').addEventListener('input', e => {
+    const v = Math.max(0, parseFloat(e.target.value.replace(',', '.')) || 0), rest = calc.positions.slice(1).reduce((a, p) => a + (p.area || 0), 0);
+    touched = true; calc.positions[0].area = r1(Math.max(0, v - rest)); renderCalc();
+  });
+
+  /* ---------- телефон: калькулятор на весь экран, по шагам ---------- */
+  const box = $('#calcBox'), mbar = $('#mbar');
+  let step = 1;
+  function setStep(n) {
+    step = n; box.dataset.step = n;
+    $$('#calcSteps li').forEach((li, i) => { li.className = i + 1 === n ? 'is-on' : i + 1 < n ? 'is-done' : ''; if (i + 1 === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+    $('#calcBack').style.visibility = n > 1 ? '' : 'hidden';
+    $('#calcNext').textContent = n === 1 ? 'Выбрать цвет' : n === 2 ? 'К итогу' : 'Отправить расчёт';
+    $('.calc__form').scrollTop = 0; $('#calcResult').scrollTop = 0;
+  }
+  function openCalc(n) {
+    if (!isPhone()) { $('#calc').scrollIntoView({ behavior: 'smooth' }); return; }
+    setStep(n || 1); full.open(box);
+  }
+  $('#calcNext').addEventListener('click', () => { if (step < 3) setStep(step + 1); else if (compute().total) openLead('Расчёт из калькулятора', true); else toast('Сначала укажите размеры или площадь'); });
+  $('#calcBack').addEventListener('click', () => setStep(Math.max(1, step - 1)));
+  $$('#calcSteps li').forEach(li => li.addEventListener('click', () => setStep(+li.dataset.go)));
+  document.addEventListener('click', e => { // любая ссылка на калькулятор на телефоне сразу открывает его
+    const a = e.target.closest('a[href="#calc"], [data-open-calc]'); if (!a || !isPhone() || $('#calc').hidden) return;
+    e.preventDefault(); openCalc(touched && compute().total ? 3 : 1);
+  });
+  function renderCalcBar(r) {
+    const sum = r.total ? `<b>${num(r.sum)} ₽</b><span>${m2(r.total)} м²</span>` : '<span>Укажите размеры</span>';
+    $('#calcSum').innerHTML = sum;
+    $('#mbarCalc').innerHTML = touched && r.total ? `Мой расчёт: ${num(r.sum)} ₽` : 'Рассчитать стоимость';
+    $('#calcCard').innerHTML = `<div>${sum}</div><p>${touched ? 'Ваш расчёт сохранён, можно продолжить.' : `Пример: дом ${m2(house.L)} × ${m2(house.W)} м. Поставьте свои размеры, это займёт минуту.`}</p><button class="btn btn--block" data-open-calc>${touched ? 'Открыть мой расчёт' : 'Открыть калькулятор'}</button>`;
+  }
+  // нижняя кнопка: появляется после первого экрана, прячется у контактов
+  const seen = new Set();
+  const io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) seen.add(e.target.id || 'hero'); else seen.delete(e.target.id || 'hero'); }); mbar.hidden = seen.size > 0; }, { rootMargin: '-64px 0px 0px' });
+  [$('.hero__cta'), $('#calcCard'), $('.viz__quick'), $('#contacts')].forEach((n, i) => { if (n) { if (!n.id) n.id = 'io' + i; io.observe(n); } });
+  $('#hWaste').addEventListener('input', () => { touched = true; syncAreas(); updateFirstArea(); renderResult(); renderVizPrice(); });
   $('#addPosition').addEventListener('click', () => {
     const used = calc.positions.map(p => p.color);
     const c = COLORS.find(x => !used.includes(x.id) && x.series === (BY_ID[calc.positions[0].color] || {}).series) || COLORS[0];
-    calc.positions.push({ color: c.id, area: calc.mode === 'house' ? 0 : P.min_m2, gradients: [] }); renderCalc();
+    calc.positions.push({ color: c.id, area: calc.mode === 'house' ? 0 : P.min_m2, gradients: [] }); touched = true; renderCalc();
+    const rows = $$('#calcPositions .pos'); rows[rows.length - 1].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
 
   /* ---------- каталог ---------- */
@@ -362,7 +482,7 @@
     const list = inSeries.filter(c => !cat.tone || c.tone === cat.tone);
     $('#catGrid').innerHTML = list.slice(0, cat.limit).map(c => `
       <button class="card-c" data-id="${c.id}">
-        <span class="card-c__img"><img src="${esc(c.sheet || c.panel || (c.photos || [])[0] || '')}" alt="${esc(colorTitle(c))}" loading="lazy"></span>
+        <span class="card-c__img"><img src="${esc(c.sheet || (c.photos || [])[0] || '')}" alt="${esc(colorTitle(c))}" loading="lazy"></span>
         ${c.badge ? `<span class="card-c__badge">${esc(c.badge)}</span>` : ''}
         <span class="card-c__meta"><b>${esc(c.code)}</b>${c.name ? ' ' + esc(c.name) : ''}<small>${esc(SERIES[c.series] ? SERIES[c.series].name : '')}${c.tone ? ' · ' + esc(c.tone.toLowerCase()) : ''}</small></span>
         <span class="card-c__price">от ${num(minPrice)} ₽/м²</span>
@@ -378,23 +498,23 @@
   function openColor(id) {
     const c = BY_ID[id]; if (!c) return;
     const ser = SERIES[c.series] || {};
-    const imgs = (c.photos || []).concat(c.sheet ? [c.sheet] : []).concat(c.panel ? [c.panel] : []);
+    const imgs = (c.photos || []).concat(c.sheet ? [c.sheet] : []);
     $('#colorModalBody').innerHTML = `
       <div class="cm">
         <div class="cm__gallery">
-          <div class="cm__main"><img id="cmMain" src="${esc(imgs[0] || '')}" alt="${esc(colorTitle(c))}"></div>
+          <button class="cm__main" id="cmZoom" aria-label="Рассмотреть ближе"><img id="cmMain" src="${esc(imgs[0] || '')}" alt="${esc(colorTitle(c))}"></button>
           <div class="cm__thumbs">${imgs.map((src, i) => `<button class="${i ? '' : 'is-on'}" data-src="${esc(src)}"><img src="${esc(src)}" alt="" loading="lazy"></button>`).join('')}</div>
         </div>
         <div class="cm__info">
           <p class="muted">${esc(ser.name || '')}${c.tone ? ' · ' + esc(c.tone.toLowerCase()) : ''}</p>
           <h3>${esc(c.code)}${c.name ? ' «' + esc(c.name) + '»' : ''}</h3>
-          <div class="cm__pal">${(c.palette || []).map(p => `<i style="background:${esc(p.c)}"></i>`).join('')}</div>
+          
           ${c.description ? `<p>${esc(c.description)}</p>` : (ser.text ? `<p>${esc(ser.text)}</p>` : '')}
           <table class="specs">
             <tr><td>Размер листа</td><td>${esc(ser.sheet || '—')}</td></tr>
             <tr><td>Площадь листа</td><td>${ser.sheet_area ? num(ser.sheet_area, 2) + ' м²' : '—'}</td></tr>
             <tr><td>Размер кирпича</td><td>${esc(ser.brick || '—')}</td></tr>
-            <tr><td>Цена</td><td>${num(priceOf(tiers[0]))} → ${num(minPrice)} ₽/м² <small>от объёма</small></td></tr>
+            <tr><td>Цена</td><td>${num(minPrice)}–${num(priceOf(tiers[0]))} ₽/м²</td></tr>
             <tr><td>Мин. заказ</td><td>${m2(P.min_m2)} м² одного цвета</td></tr>
           </table>
           <div class="cm__actions">
@@ -407,9 +527,11 @@
     $$('.cm__thumbs button', colorModal).forEach(b => b.addEventListener('click', () => {
       $('#cmMain').src = b.dataset.src; $$('.cm__thumbs button', colorModal).forEach(x => x.classList.toggle('is-on', x === b));
     }));
+    let cur = 0; $$('.cm__thumbs button', colorModal).forEach((b, i) => b.addEventListener('click', () => { cur = i; }));
+    $('#cmZoom').addEventListener('click', () => UI.viewer(imgs.map(src => ({ src, text: colorTitle(c) })), cur));
     $('[data-a=try]', colorModal).addEventListener('click', () => { colorModal.close(); tryOn(id); });
     $('[data-a=calc]', colorModal).addEventListener('click', () => {
-      colorModal.close(); calc.positions[0].color = id; renderCalc(); $('#calc').scrollIntoView({ behavior: 'smooth' });
+      colorModal.close(); calc.positions[0].color = id; touched = true; renderCalc(); openCalc(1);
     });
     $('[data-a=lead]', colorModal).addEventListener('click', () => { colorModal.close(); openLead('Заявка на цвет ' + c.code, false, id); });
     colorModal.showModal();
@@ -420,7 +542,6 @@
     $('#priceTable').innerHTML = tiers.map((t, i) => {
       const to = tiers[i + 1] ? tiers[i + 1].from : null;
       const range = to ? `${m2(t.from)}–${m2(to - (to % 1 ? 0.1 : 1))} м²` : `от ${m2(t.from)} м²`;
-      const sa = SERIES.klinker ? SERIES.klinker.sheet_area : null;
       return `<div class="price${i === tiers.length - 1 ? ' price--best' : ''}">
         <span class="price__range">${range}</span>
         <b class="price__val">${num(priceOf(t))} ₽<small>/м²</small></b>
@@ -431,9 +552,9 @@
   function renderSeriesCards() {
     $('#seriesCards').innerHTML = S.series.map(s => {
       const ex = COLORS.find(c => c.series === s.id);
-      return `<article class="ser"><img src="${esc(ex ? (ex.panel || ex.sheet) : '')}" alt="" loading="lazy"><div><h3>${esc(s.name)}</h3><p>${esc(s.text || '')}</p>
+      return `<article class="ser"><img src="${esc(s.image || (ex ? ex.sheet : ''))}" alt="" loading="lazy"><div><h3>${esc(s.name)}</h3><p>${esc(s.text || '')}</p>
         <p class="muted small">Лист ${esc(s.sheet)} · ${num(s.sheet_area, 2)} м² · кирпич ${esc(s.brick)} · ${COLORS.filter(c => c.series === s.id).length} цветов</p>
-        <button class="link-btn" data-s="${s.id}">Смотреть цвета →</button></div></article>`;
+        <button class="link-btn" data-s="${s.id}">Смотреть цвета</button></div></article>`;
     }).join('');
     $$('#seriesCards [data-s]').forEach(b => b.addEventListener('click', () => { cat.series = b.dataset.s; cat.tone = ''; renderCatalog(); $('#catalog').scrollIntoView({ behavior: 'smooth' }); }));
   }
@@ -461,6 +582,13 @@
   }
 
   /* ---------- старт ---------- */
-  writeDims();
-  renderViz(); renderCalc(); houseChanged(false); renderCatalog(); renderPrices(); renderSeriesCards();
+  if (saved && saved.viz && BY_ID[saved.viz.color]) {
+    viz.color = saved.viz.color; viz.series = BY_ID[viz.color].series; viz.grads = (saved.viz.grads || []).filter(g => GRADS[g]);
+    if ((CFG.mortars || []).some(m => m.color === saved.viz.mortar)) { viz.mortar = saved.viz.mortar; $$('#vizMortar .chip').forEach(x => x.classList.toggle('is-on', x.dataset.mortar === viz.mortar)); }
+  }
+  writeDims(); $('#hWaste')._fill && $('#hWaste')._fill();
+  const keep = calc.positions[0].area;
+  setMode(calc.mode); if (calc.mode === 'area') { calc.positions[0].area = keep; }
+  renderViz(); houseChanged(false); renderCatalog(); renderPrices(); renderSeriesCards(); setStep(1);
+  ready = true;
 })();
