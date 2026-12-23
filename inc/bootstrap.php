@@ -54,6 +54,7 @@ function settings(): array
 }
 
 require_once __DIR__ . '/content.php';
+require_once __DIR__ . '/icons.php';
 
 /** Публичная часть настроек (без секретов) — уходит в браузер. */
 function public_settings(): array

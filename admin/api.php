@@ -71,7 +71,7 @@ switch ($action) {
         $media = [];
         foreach (media_schema() as $k => $f) $media[] = ['key' => $k, 'label' => $f[0], 'def' => $f[1], 'type' => $f[2]];
         json_out(['ok' => true, 'settings' => $s, 'colors' => read_json('colors'), 'leads' => $leads,
-            'schema' => ['texts' => $texts, 'media' => $media, 'sections' => sections_schema(), 'places' => BANNER_PLACES]]);
+            'schema' => ['texts' => $texts, 'media' => $media, 'sections' => sections_schema(), 'places' => BANNER_PLACES, 'icons' => ICONS]]);
 
     case 'images':
         // Всё, что уже есть на сайте: чтобы выбрать картинку, не загружая её заново.
@@ -167,11 +167,11 @@ switch ($action) {
                     break;
                 case 'texts':
                     foreach (['advantages', 'steps'] as $k) {
-                        $s[$k] = array_values(array_filter(array_map(fn($x) => ['title' => str_in($x['title'] ?? '', 120), 'text' => str_in($x['text'] ?? '', 400)], (array)($d[$k] ?? [])), fn($x) => $x['title'] !== ''));
+                        $s[$k] = array_values(array_filter(array_map(fn($x) => ['title' => str_in($x['title'] ?? '', 120), 'text' => str_in($x['text'] ?? '', 400)] + (isset(ICONS[(string)($x['icon'] ?? '')]) ? ['icon' => (string)$x['icon']] : []), (array)($d[$k] ?? [])), fn($x) => $x['title'] !== ''));
                     }
                     break;
                 case 'about':
-                    $list = fn($k) => array_values(array_filter(array_map(fn($x) => ['title' => str_in($x['title'] ?? '', 120), 'text' => str_in($x['text'] ?? '', 400)], (array)($d[$k] ?? [])), fn($x) => $x['title'] !== ''));
+                    $list = fn($k) => array_values(array_filter(array_map(fn($x) => ['title' => str_in($x['title'] ?? '', 120), 'text' => str_in($x['text'] ?? '', 400)] + (isset(ICONS[(string)($x['icon'] ?? '')]) ? ['icon' => (string)$x['icon']] : []), (array)($d[$k] ?? [])), fn($x) => $x['title'] !== ''));
                     $s['about'] = [
                         'founded' => preg_replace('/[^0-9]/', '', str_in($d['founded'] ?? '', 4)),
                         'title' => str_in($d['title'] ?? '', 200), 'lead' => str_in($d['lead'] ?? '', 800),

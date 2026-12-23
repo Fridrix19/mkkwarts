@@ -119,8 +119,8 @@
     };
     draw(); return draw;
   }
-  const pairs = (box, arr, btn, ph = ['Заголовок', 'Текст']) => {
-    const draw = cards(box, arr, { cls: 'pair', empty: 'Пока пусто', body: x => `<div class="pair__f"><label class="input"><input name="title" value="${esc(x.title)}" placeholder="${ph[0]}" aria-label="${ph[0]}"></label><label class="input"><textarea name="text" rows="1" placeholder="${ph[1]}" aria-label="${ph[1]}">${esc(x.text)}</textarea></label></div>` });
+  const pairs = (box, arr, btn, ph = ['Заголовок', 'Текст'], icons = true) => {
+    const draw = cards(box, arr, { cls: 'pair', empty: 'Пока пусто', body: x => `<div class="pair__f"><label class="input"><input name="title" value="${esc(x.title)}" placeholder="${ph[0]}" aria-label="${ph[0]}"></label><label class="input"><textarea name="text" rows="1" placeholder="${ph[1]}" aria-label="${ph[1]}">${esc(x.text)}</textarea></label></div>${icons ? selectF('Иконка', 'icon', x.icon || '', { '': 'Подобрать по словам', ...Object.fromEntries(Object.entries(SCHEMA.icons).map(([k, v]) => [k, v[0]])) }) : ''}` });
     btn.addEventListener('click', () => { arr.push({ title: '', text: '' }); touch(); draw(); const l = $$('[name=title]', box).pop(); if (l) l.focus(); });
   };
 
@@ -293,7 +293,7 @@
       <div class="card"><h3>Фото страницы</h3><div class="grid grid--media" id="am"></div></div>
       ${[['facts', 'Цифры под заголовком', ['Цифра', 'Подпись']], ['benefits', 'Чем он лучше'], ['work', 'Как мы работаем']].map(([k, l]) => `<div class="card"><h3>${l}</h3><div id="l-${k}"></div><button class="btn btn--sm btn--ghost" id="b-${k}">Добавить</button></div>`).join('')}`;
     bind($('#a1'), a); mediaFields($('#am'), ['about_hero', 'about_story', 'about_product'], media);
-    pairs($('#l-facts'), a.facts, $('#b-facts'), ['Цифра', 'Подпись']); pairs($('#l-benefits'), a.benefits, $('#b-benefits')); pairs($('#l-work'), a.work, $('#b-work'));
+    pairs($('#l-facts'), a.facts, $('#b-facts'), ['Цифра', 'Подпись'], false); pairs($('#l-benefits'), a.benefits, $('#b-benefits')); pairs($('#l-work'), a.work, $('#b-work'));
     onSave(async () => { await saveSection('about', a); await saveSection('content', { media }); });
   }
 

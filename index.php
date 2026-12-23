@@ -18,7 +18,8 @@ $minPrice = min(array_map(fn($t) => $S['pricing']['use_promo'] ? $t['promo'] : $
 <meta property="og:image" content="<?= h(media('hero_1')) ?>">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#f6f3ef">
-<link rel="preload" href="assets/fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/golos-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/sofia-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= $v('assets/css/ui.css') ?>">
 <link rel="stylesheet" href="<?= $v('assets/css/style.css') ?>">
 </head>
@@ -282,7 +283,7 @@ $minPrice = min(array_map(fn($t) => $S['pricing']['use_promo'] ? $t['promo'] : $
     <div class="section__head"><h2><?= h(t('adv_title')) ?></h2></div>
     <div class="adv">
       <?php foreach ($S['advantages'] as $a): ?>
-      <div class="adv__item"><h3><?= h($a['title']) ?></h3><p><?= h($a['text']) ?></p></div>
+      <div class="adv__item"><?= icon_svg(icon_for($a)) ?><h3><?= h($a['title']) ?></h3><p><?= h($a['text']) ?></p></div>
       <?php endforeach; ?>
     </div>
     <div class="series" id="seriesCards"></div>
@@ -295,7 +296,7 @@ $minPrice = min(array_map(fn($t) => $S['pricing']['use_promo'] ? $t['promo'] : $
   <div class="wrap">
     <div class="section__head"><h2><?= h(t('steps_title')) ?></h2></div>
     <ol class="steps">
-      <?php foreach ($S['steps'] as $st): ?><li><h3><?= h($st['title']) ?></h3><p><?= h($st['text']) ?></p></li><?php endforeach; ?>
+      <?php foreach ($S['steps'] as $st): ?><li><?= icon_svg(icon_for($st)) ?><h3><?= h($st['title']) ?></h3><p><?= h($st['text']) ?></p></li><?php endforeach; ?>
     </ol>
   </div>
 </section>

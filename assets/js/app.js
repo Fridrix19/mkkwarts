@@ -8,6 +8,7 @@
   const m2 = v => num(v, v % 1 ? (Math.round(v * 10) === v * 10 ? 1 : 2) : 0);
   const P = S.pricing;
   const CFG = S.calc || {};
+  const BIN = (attr, name = 'Удалить') => `<button type="button" class="ico ico--bin" ${attr} aria-label="${name}" title="${name}"><svg viewBox="0 0 20 20"><path d="M3.5 5.5h13M8 5.500V3.500h4v2M5.500 5.500l.7 11h7.600l.7-11M8.500 8.500v5M11.500 8.500v5"/></svg></button>`;
   const { toast, menu, full, isPhone } = window.UI;
   const HM = window.HouseModel;
   const SERIES = Object.fromEntries(S.series.map(s => [s.id, s]));
@@ -298,7 +299,7 @@
       ${on ? `<div class="op__body">
         <label class="input"><span>Ширина, м</span><input type="number" step="0.1" min="0.4" value="${o.w}" data-s="w"></label>
         <label class="input"><span>Высота, м</span><input type="number" step="0.1" min="0.4" value="${o.h}" data-s="h"></label>
-        <div class="op__move"><span>Сдвинуть</span>${(floor ? ['l', 'r'] : ['l', 'r', 'u', 'd']).map(k => `<button class="ico" data-mv="${k}" aria-label="${{ l: 'Левее', r: 'Правее', u: 'Выше', d: 'Ниже' }[k]}"><svg viewBox="0 0 20 20"><path d="${ARROW[k]}"/></svg></button>`).join('')}<button class="op__del" data-del>Удалить</button></div>
+        <div class="op__move"><span>Сдвинуть</span>${(floor ? ['l', 'r'] : ['l', 'r', 'u', 'd']).map(k => `<button class="ico" data-mv="${k}" aria-label="${{ l: 'Левее', r: 'Правее', u: 'Выше', d: 'Ниже' }[k]}"><svg viewBox="0 0 20 20"><path d="${ARROW[k]}"/></svg></button>`).join('')}${BIN('data-del')}</div>
       </div>` : ''}</div>`;
     }).join('');
     $$('.op', box).forEach(row => {
@@ -356,7 +357,7 @@
     const bar = $('#opBar'); const op = house.openings.find(o => o.id === selId);
     if (!op || !h3d || viz.scene !== 'house') { bar.hidden = true; return; }
     bar.hidden = false;
-    bar.innerHTML = `<b>${esc(HM.TYPES[op.type].name)}</b><span>${m2(op.w)} × ${m2(op.h)} м · ${esc(WALL_NAME[op.wall].toLowerCase())}</span><button class="ph-only" data-bedit>Изменить</button><button data-bdel>Удалить</button><button class="ico" data-bclose aria-label="Снять выделение"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg></button>`;
+    bar.innerHTML = `<b>${esc(HM.TYPES[op.type].name)}</b><span>${m2(op.w)} × ${m2(op.h)} м · ${esc(WALL_NAME[op.wall].toLowerCase())}</span><button class="ph-only" data-bedit>Изменить</button>${BIN('data-bdel')}<button class="ico" data-bclose aria-label="Снять выделение"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg></button>`;
     $('[data-bedit]', bar).addEventListener('click', () => { opWall = op.wall; renderOpWalls(); renderOpList(); openHouse('house'); });
     $('[data-bdel]', bar).addEventListener('click', () => removeOp(op.id));
     $('[data-bclose]', bar).addEventListener('click', () => { selectOp(null); });
@@ -434,7 +435,7 @@
       const c = BY_ID[p.color];
       const auto = calc.mode === 'house' && i === 0;
       return `<div class="pos" data-i="${i}">
-        ${calc.positions.length > 1 ? `<div class="pos__head"><span>Цвет ${i + 1}</span>${i > 0 ? '<button class="pos__del" data-del>Убрать</button>' : ''}</div>` : ''}
+        ${calc.positions.length > 1 ? `<div class="pos__head"><span>Цвет ${i + 1}</span>${i > 0 ? BIN('data-del', 'Убрать этот цвет') : ''}</div>` : ''}
         <div class="pos__color"><span class="field__label">Цвет</span><button class="cpick" data-color></button></div>
         <label class="input pos__area"><span>${auto ? 'Площадь, м² <small>остаток</small>' : 'Площадь, м²'}</span><input type="number" min="0" step="1" data-f="area" value="${p.area || ''}" ${auto ? 'readonly' : ''} placeholder="0"></label>
         <div class="pos__grads"><span class="field__label">Градиент <small>+${num(P.gradient_surcharge)} ₽/м² за оттенок</small></span><div class="chips">${S.gradients.map(g => `<button class="chip chip--xs${p.gradients.includes(g.id) ? ' is-on' : ''}" data-g="${g.id}" aria-pressed="${p.gradients.includes(g.id)}"><i style="background:${esc(g.color)}"></i>${esc(g.name)}</button>`).join('')}</div></div>

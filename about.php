@@ -29,6 +29,8 @@ $page = 'about';
 <meta property="og:image" content="<?= h(media('about_hero')) ?>">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#f6f3ef">
+<link rel="preload" href="assets/fonts/golos-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/sofia-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= $v('assets/css/ui.css') ?>">
 <link rel="stylesheet" href="<?= $v('assets/css/style.css') ?>">
 </head>
@@ -90,7 +92,7 @@ $page = 'about';
     <div class="section__head section__head--sub"><h2><?= h(t('about_better')) ?></h2></div>
     <div class="adv">
       <?php foreach ($A['benefits'] as $a): ?>
-      <div class="adv__item"><h3><?= h($a['title']) ?></h3><p><?= h($a['text']) ?></p></div>
+      <div class="adv__item"><?= icon_svg(icon_for($a)) ?><h3><?= h($a['title']) ?></h3><p><?= h($a['text']) ?></p></div>
       <?php endforeach; ?>
     </div>
     <?php endif; ?>
@@ -128,7 +130,7 @@ $page = 'about';
   <div class="wrap">
     <div class="section__head"><h2><?= h(t('about_work')) ?></h2></div>
     <ul class="work">
-      <?php foreach ($A['work'] as $w): ?><li><h3><?= h($w['title']) ?></h3><p><?= h($w['text']) ?></p></li><?php endforeach; ?>
+      <?php foreach ($A['work'] as $w): ?><li><?= icon_svg(icon_for($w)) ?><h3><?= h($w['title']) ?></h3><p><?= h($w['text']) ?></p></li><?php endforeach; ?>
     </ul>
   </div>
 </section>

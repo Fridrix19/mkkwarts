@@ -1,11 +1,16 @@
 /* Общие элементы для сайта и админки: шрифт, меню, списки, числовые поля, переключатели, просмотр фото. */
-@font-face { font-family: "Manrope"; font-weight: 200 800; font-display: swap; src: url("../fonts/manrope-cyrillic-wght-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: "Manrope"; font-weight: 200 800; font-display: swap; src: url("../fonts/manrope-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Golos Text"; font-weight: 400 900; font-display: swap; src: url("../fonts/golos-cyrillic.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Golos Text"; font-weight: 400 900; font-display: swap; src: url("../fonts/golos-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Golos Text"; font-weight: 400 900; font-display: swap; src: url("../fonts/golos-rub.woff2") format("woff2"); unicode-range: U+20BD; }
+@font-face { font-family: "Sofia Sans Condensed"; font-weight: 1 1000; font-display: swap; src: url("../fonts/golos-rub.woff2") format("woff2"); unicode-range: U+20BD; size-adjust: 84%; }
+@font-face { font-family: "Sofia Sans Condensed"; font-weight: 1 1000; font-display: swap; src: url("../fonts/sofia-cyrillic.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Sofia Sans Condensed"; font-weight: 1 1000; font-display: swap; src: url("../fonts/sofia-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 :root {
   --bg: #f6f3ef; --paper: #fff; --fill: #f1ebe4; --ink: #1f1a17; --muted: #6b615a; --line: #e0d8cf; --line-strong: #c9beb3;
   --accent: #c9552f; --accent-ink: #a94423; --accent-soft: #fbe9e1; --dark: #1d1916; --dark-2: #2b2521; --ok: #2f7d4f; --err: #b8322a;
   --r: 16px; --r-sm: 10px; --shadow: 0 1px 2px rgba(31, 26, 23, .05), 0 6px 20px rgba(31, 26, 23, .05);
-  --font: "Manrope", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font: "Golos Text", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --head: "Sofia Sans Condensed", "Golos Text", "Arial Narrow", sans-serif; /* заголовки и крупные цифры */
   --vvh: 100vh; --vvt: 0px; --kb: 0px;
 }
 * { box-sizing: border-box; }

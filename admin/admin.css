@@ -99,6 +99,7 @@ input[type=color]::-webkit-color-swatch { border: 0; border-radius: 6px; }
 
 /* строки списков */
 .pair, .swatch { display: flex; align-items: center; gap: 12px; }
+.pair > .input { flex: 0 0 200px; }
 .pair + .pair, .swatch + .swatch { margin-top: 12px; }
 .pair__f { flex: 1; display: grid; grid-template-columns: 1fr 2fr; gap: 10px; min-width: 0; }
 .swatch .input { flex: 0 1 280px; }
@@ -199,6 +200,7 @@ input[type=color]::-webkit-color-swatch { border: 0; border-radius: 6px; }
   .grid .tog, .card > .tog, .card__top .tog { justify-content: space-between; }
   .pair { align-items: stretch; flex-direction: column; padding: 14px; background: var(--fill); border-radius: 12px; }
   .pair__f { grid-template-columns: 1fr; }
+  .pair > .input { flex: none; }
   .swatch { flex-wrap: wrap; }
   .swatch .input { flex: 1; }
   .swatch .card__side { flex: 1 0 100%; }
