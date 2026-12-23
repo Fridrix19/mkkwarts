@@ -584,6 +584,9 @@ p:last-child { margin-bottom: 0; }
   .pick__grid { margin: 0 -16px; padding: 4px 16px calc(16px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 560px) {
+  /* размер от ширины экрана: иначе строки рвутся по одному слову */
+  h1 { font-size: clamp(30px, 10vw, 46px); }
+  h2, .banner h2, .brick__side h2 { font-size: clamp(27px, 8.5vw, 40px); }
   body { font-size: 16px; }
   .lead { font-size: 17px; }
   .kicker { font-size: 16px; margin-bottom: 8px; }
