@@ -1,0 +1,119 @@
+/* Общие элементы для сайта и админки: шрифт, меню, списки, числовые поля, переключатели, просмотр фото. */
+@font-face { font-family: "Golos Text"; font-weight: 400 900; font-display: swap; src: url("../fonts/golos-cyrillic.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Golos Text"; font-weight: 400 900; font-display: swap; src: url("../fonts/golos-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Golos Text"; font-weight: 400 900; font-display: swap; src: url("../fonts/golos-rub.woff2") format("woff2"); unicode-range: U+20BD; }
+@font-face { font-family: "Sofia Sans Condensed"; font-weight: 1 1000; font-display: swap; src: url("../fonts/sofia-rub.woff2") format("woff2"); unicode-range: U+20BD; }
+@font-face { font-family: "Sofia Sans Condensed"; font-weight: 1 1000; font-display: swap; src: url("../fonts/sofia-cyrillic.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Sofia Sans Condensed"; font-weight: 1 1000; font-display: swap; src: url("../fonts/sofia-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+:root {
+  --bg: #f6f3ef; --paper: #fff; --fill: #f1ebe4; --ink: #1f1a17; --muted: #6b615a; --line: #e0d8cf; --line-strong: #c9beb3;
+  --accent: #c9552f; --accent-ink: #a94423; --accent-soft: #fbe9e1; --dark: #1d1916; --dark-2: #2b2521; --ok: #2f7d4f; --err: #b8322a;
+  --r: 16px; --r-sm: 10px; --shadow: 0 1px 2px rgba(31, 26, 23, .05), 0 6px 20px rgba(31, 26, 23, .05);
+  --font: "Golos Text", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --head: "Sofia Sans Condensed", "Golos Text", "Arial Narrow", sans-serif; /* заголовки и крупные цифры */
+  --vvh: 100vh; --vvt: 0px; --kb: 0px;
+}
+* { box-sizing: border-box; }
+[hidden], p:empty, h2:empty, .btn:empty { display: none !important; }
+button, input, select, textarea { font-family: var(--font); }
+button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+:focus-visible { outline: 3px solid #e9977a; outline-offset: 2px; }
+html.is-lock, html:has(dialog[open]) { overflow: hidden; }
+dialog:focus-visible { outline: none; }
+
+/* поля */
+.input { display: block; min-width: 0; }
+.input > span:first-child, .field__label { display: block; font-size: 14px; font-weight: 600; line-height: 1.3; margin-bottom: 8px; color: var(--ink); }
+.input > span:first-child small, .field__label small { font-weight: 500; font-size: 13px; color: var(--muted); margin-left: 4px; }
+.input > input, .input > textarea, .num, .sel { width: 100%; min-height: 48px; border: 1.5px solid var(--line); border-radius: var(--r-sm); background: #fff; color: var(--ink); font: 500 16px/1.4 var(--font); transition: border-color .15s, box-shadow .15s; }
+.input > input, .input > textarea { padding: 8px 16px; appearance: none; -webkit-appearance: none; }
+.input > textarea { display: block; resize: vertical; min-height: 88px; }
+.input > input::placeholder, .input > textarea::placeholder { color: #9b9089; }
+.input > input:hover, .input > textarea:hover, .num:hover, .sel:hover { border-color: var(--line-strong); }
+.input > input:focus, .input > textarea:focus, .num:focus-within, .sel:focus-visible, .sel[aria-expanded=true] { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.input > input[readonly] { background: var(--fill); border-color: transparent; box-shadow: none; }
+input:-webkit-autofill { -webkit-text-fill-color: var(--ink); box-shadow: 0 0 0 100px #fff inset; }
+input[type=number] { appearance: textfield; -moz-appearance: textfield; }
+input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.secret { -webkit-text-security: disc; }
+
+/* число с − и + */
+.num { display: flex; align-items: stretch; overflow: hidden; }
+.num input { order: 2; flex: 1 1 0; width: 0; min-width: 0; min-height: 0; padding: 0; border: 0; background: none; text-align: center; font: 700 16px var(--font); color: var(--ink); font-variant-numeric: tabular-nums; }
+.num input:focus { outline: none; box-shadow: none; }
+.num button { position: relative; flex: 0 0 44px; border: 0; padding: 0; background: none; color: var(--ink); cursor: pointer; user-select: none; -webkit-user-select: none; }
+.num button:hover { background: var(--fill); }
+.num button:active { background: var(--line); }
+.num__m { order: 1; }
+.num__p { order: 3; }
+.num button::before, .num__p::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 2px; margin: -1px 0 0 -7px; border-radius: 1px; background: currentColor; }
+.num__p::after { transform: rotate(90deg); }
+
+/* выпадающий список и меню */
+.sel { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 16px; text-align: left; cursor: pointer; }
+.sel > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sel::after, .cpick::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px 3px 0 0; border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }
+.sel[aria-expanded=true]::after { transform: translateY(4px) rotate(225deg); }
+.menu { position: fixed; inset: auto; margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); box-shadow: 0 16px 44px rgba(31, 26, 23, .18); overflow-y: auto; overscroll-behavior: contain; max-width: calc(100vw - 16px); scrollbar-width: thin; }
+.menu::backdrop { background: transparent; }
+.menu__title { display: none; }
+.menu__list { display: grid; }
+.menu__list button { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 42px; padding: 8px 16px; border: 0; border-radius: 9px; background: none; color: var(--ink); font: 600 15px/1.3 var(--font); text-align: left; cursor: pointer; }
+.menu__list button small { font-weight: 500; font-size: 13px; color: var(--muted); }
+.menu__list button:hover, .menu__list button:focus-visible { background: var(--fill); outline: none; }
+.menu__list button.is-on { color: var(--accent-ink); }
+.menu__list button.is-on::after { content: ""; flex: none; width: 6px; height: 11px; margin: -3px 4px 0 0; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.menu__list button:focus { outline: none; }
+.menu__list svg { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--accent-ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.menu__list button:has(svg) { justify-content: flex-start; gap: 16px; }
+.menu__list button > span small { display: block; }
+.menu__list .menu__act { margin: 8px 8px 8px; min-height: 56px; border: 1.5px solid var(--line-strong); border-radius: 12px; }
+.menu hr { width: calc(100% - 32px); margin: 8px 16px; border: 0; border-top: 1px solid var(--line); }
+@media (max-width: 560px) {
+  .menu { inset: auto 0 0 !important; width: 100%; max-width: none; min-width: 0 !important; max-height: min(75vh, calc(var(--vvh) - 24px)) !important; padding: 8px 8px calc(16px + env(safe-area-inset-bottom)); border: 0; border-radius: 20px 20px 0 0; animation: sheet .22s ease-out; }
+  .menu::backdrop { background: rgba(20, 16, 14, .5); }
+  .menu__title { display: block; margin: 0; padding: 8px 16px 8px; font-weight: 700; font-size: 17px; }
+  .menu__list button { min-height: 50px; padding: 8px 16px; font-size: 16px; }
+}
+@keyframes sheet { from { transform: translateY(40px); } }
+
+/* переключатель и ползунок */
+.switch { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 48px; height: 28px; margin: 0; border-radius: 14px; background: var(--line-strong); cursor: pointer; transition: background .18s; }
+.switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .18s; }
+.switch:checked { background: var(--accent); }
+.switch:checked::after { transform: translateX(20px); }
+.range { display: block; }
+.range > span { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+input[type=range] { --p: 0%; appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 36px; margin: 0; background: linear-gradient(var(--accent), var(--accent)) 0 50% / var(--p) 6px no-repeat, linear-gradient(var(--line), var(--line)) 0 50% / 100% 6px no-repeat; border-radius: 3px; cursor: pointer; touch-action: pan-y; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px var(--accent), 0 2px 6px rgba(0, 0, 0, .2); }
+input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border: 1.5px solid var(--accent); border-radius: 50%; background: #fff; }
+
+/* круглая кнопка с иконкой */
+.ico { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--fill); color: var(--ink); cursor: pointer; transition: background .15s; }
+.ico:hover { background: var(--line); }
+.ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ico svg.dots { fill: currentColor; stroke: none; }
+
+.modal__close { position: absolute; top: 16px; right: 16px; z-index: 3; width: 40px; height: 40px; border: 0; padding: 0; border-radius: 50%; background: rgba(255, 255, 255, .92); color: var(--ink); cursor: pointer; }
+.modal__close::before, .modal__close::after { content: ""; position: absolute; left: 12px; top: 19px; width: 16px; height: 2px; border-radius: 1px; background: currentColor; transform: rotate(45deg); }
+.modal__close::after { transform: rotate(-45deg); }
+.modal__close:hover { background: var(--fill); }
+
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom) + var(--kb)); transform: translate(-50%, 16px); width: max-content; max-width: min(440px, calc(100% - 32px)); padding: 16px 24px; background: var(--ink); color: #fff; border-radius: 12px; font: 600 15px/1.4 var(--font); text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 100; display: block; }
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+.toast.is-bad { background: var(--err); }
+
+/* просмотр фото */
+.viewer { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #14110f; color: #fff; overflow: hidden; }
+.viewer__pane { position: absolute; inset: 0; display: grid; place-items: center; touch-action: none; cursor: zoom-in; overflow: hidden; }
+.is-zoom .viewer__pane { cursor: grab; }
+.viewer__pane img { max-width: 100%; max-height: 100vh; max-height: 100dvh; user-select: none; -webkit-user-drag: none; will-change: transform; }
+.viewer__cap { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 32px 64px calc(24px + env(safe-area-inset-bottom)); text-align: center; font: 600 16px/1.4 var(--font); background: linear-gradient(transparent, rgba(0, 0, 0, .7)); pointer-events: none; }
+.viewer.is-zoom .viewer__cap { opacity: 0; }
+.viewer__nav { position: absolute; top: 50%; width: 48px; height: 48px; margin-top: -24px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .92); cursor: pointer; }
+.viewer__nav--p { left: 16px; }
+.viewer__nav--n { right: 16px; }
+.viewer__nav::before { content: ""; position: absolute; left: 20px; top: 18px; width: 11px; height: 11px; border: solid var(--ink); border-width: 0 0 2px 2px; transform: rotate(45deg); }
+.viewer__nav--n::before { left: 16px; transform: rotate(225deg); }
+@media (max-width: 860px) { .viewer__nav { top: auto; bottom: calc(12px + env(safe-area-inset-bottom)); width: 44px; height: 44px; } .viewer__nav::before { left: 18px; top: 16px; } .viewer__nav--n::before { left: 14px; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
