@@ -352,6 +352,7 @@ p:last-child { margin-bottom: 0; }
 .pic .b { fill: #e3bfa9; stroke: none; }
 .pic .w { fill: #fff; }
 .pic path.w { stroke: none; }
+.pic path.s { stroke: inherit; }
 .pic .dim { stroke: #a99b8e; stroke-width: 1.500; }
 .pic .tick, .pic .tick2 { stroke-width: 4; }
 .pic .tick { stroke: #fff; }
