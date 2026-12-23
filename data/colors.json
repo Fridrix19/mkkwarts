@@ -4,7 +4,7 @@
   "code": "GC01",
   "series": "klinker",
   "name": "",
-  "tone": "Серый",
+  "tone": "Графит",
   "badge": "",
   "hidden": false,
   "sort": 0,
@@ -35,7 +35,8 @@
   "photos": [
    "assets/catalog/gc01_1.webp",
    "assets/catalog/gc01_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gc02",
@@ -76,7 +77,8 @@
   "panel": "",
   "photos": [
    "assets/catalog/gc02_1.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gc03",
@@ -110,14 +112,15 @@
   "photos": [
    "assets/catalog/gc03_1.webp",
    "assets/catalog/gc03_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gc04",
   "code": "GC04",
   "series": "klinker",
   "name": "",
-  "tone": "Серый",
+  "tone": "Чёрный",
   "badge": "",
   "hidden": false,
   "sort": 3,
@@ -148,7 +151,8 @@
   "photos": [
    "assets/catalog/gc04_1.webp",
    "assets/catalog/gc04_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gc05",
@@ -185,7 +189,8 @@
   "panel": "",
   "photos": [
    "assets/catalog/gc05_1.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gc06",
@@ -223,7 +228,8 @@
   "photos": [
    "assets/catalog/gc06_1.webp",
    "assets/catalog/gc06_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gc07",
@@ -261,7 +267,8 @@
   "photos": [
    "assets/catalog/gc07_1.webp",
    "assets/catalog/gc07_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gc08",
@@ -299,14 +306,15 @@
   "photos": [
    "assets/catalog/gc08_1.webp",
    "assets/catalog/gc08_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gc09",
   "code": "GC09",
   "series": "klinker",
   "name": "",
-  "tone": "Серый",
+  "tone": "Бежевый",
   "badge": "",
   "hidden": false,
   "sort": 8,
@@ -341,7 +349,8 @@
   "photos": [
    "assets/catalog/gc09_1.webp",
    "assets/catalog/gc09_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gc10",
@@ -379,14 +388,15 @@
   "photos": [
    "assets/catalog/gc10_1.webp",
    "assets/catalog/gc10_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gc11",
   "code": "GC11",
   "series": "klinker",
   "name": "",
-  "tone": "Коричневый",
+  "tone": "Рыжий",
   "badge": "",
   "hidden": false,
   "sort": 10,
@@ -421,14 +431,15 @@
   "photos": [
    "assets/catalog/gc11_1.webp",
    "assets/catalog/gc11_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gc12",
   "code": "GC12",
   "series": "klinker",
   "name": "",
-  "tone": "Серый",
+  "tone": "Бордовый",
   "badge": "",
   "hidden": false,
   "sort": 11,
@@ -459,14 +470,15 @@
   "photos": [
    "assets/catalog/gc12_1.webp",
    "assets/catalog/gc12_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gc13",
   "code": "GC13",
   "series": "klinker",
   "name": "",
-  "tone": "Серый",
+  "tone": "Графит",
   "badge": "",
   "hidden": false,
   "sort": 12,
@@ -497,14 +509,15 @@
   "photos": [
    "assets/catalog/gc13_1.webp",
    "assets/catalog/gc13_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gc14",
   "code": "GC14",
   "series": "klinker",
   "name": "",
-  "tone": "Серый",
+  "tone": "Бордовый",
   "badge": "",
   "hidden": false,
   "sort": 13,
@@ -535,14 +548,15 @@
   "photos": [
    "assets/catalog/gc14_1.webp",
    "assets/catalog/gc14_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gc15",
   "code": "GC15",
   "series": "klinker",
   "name": "",
-  "tone": "Серый",
+  "tone": "Графит",
   "badge": "",
   "hidden": false,
   "sort": 14,
@@ -573,14 +587,15 @@
   "photos": [
    "assets/catalog/gc15_1.webp",
    "assets/catalog/gc15_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gc16",
   "code": "GC16",
   "series": "klinker",
   "name": "",
-  "tone": "Серый",
+  "tone": "Графит",
   "badge": "",
   "hidden": false,
   "sort": 15,
@@ -611,7 +626,8 @@
   "photos": [
    "assets/catalog/gc16_1.webp",
    "assets/catalog/gc16_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gc17",
@@ -649,14 +665,15 @@
   "photos": [
    "assets/catalog/gc17_1.webp",
    "assets/catalog/gc17_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gc18",
   "code": "GC18",
   "series": "klinker",
   "name": "",
-  "tone": "Серый",
+  "tone": "Бордовый",
   "badge": "",
   "hidden": false,
   "sort": 17,
@@ -687,7 +704,8 @@
   "photos": [
    "assets/catalog/gc18_1.webp",
    "assets/catalog/gc18_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gc19",
@@ -725,7 +743,8 @@
   "photos": [
    "assets/catalog/gc19_1.webp",
    "assets/catalog/gc19_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gc20",
@@ -763,7 +782,8 @@
   "photos": [
    "assets/catalog/gc20_1.webp",
    "assets/catalog/gc20_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gc21",
@@ -801,7 +821,8 @@
   "photos": [
    "assets/catalog/gc21_1.webp",
    "assets/catalog/gc21_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gc22",
@@ -839,7 +860,8 @@
   "photos": [
    "assets/catalog/gc22_1.webp",
    "assets/catalog/gc22_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gc23",
@@ -877,14 +899,15 @@
   "photos": [
    "assets/catalog/gc23_1.webp",
    "assets/catalog/gc23_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gc24",
   "code": "GC24",
   "series": "klinker",
   "name": "",
-  "tone": "Серый",
+  "tone": "Графит",
   "badge": "",
   "hidden": false,
   "sort": 23,
@@ -915,14 +938,15 @@
   "photos": [
    "assets/catalog/gc24_1.webp",
    "assets/catalog/gc24_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gc25",
   "code": "GC25",
   "series": "klinker",
   "name": "",
-  "tone": "Серый",
+  "tone": "Чёрный",
   "badge": "",
   "hidden": false,
   "sort": 24,
@@ -953,14 +977,15 @@
   "photos": [
    "assets/catalog/gc25_1.webp",
    "assets/catalog/gc25_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gc26",
   "code": "GC26",
   "series": "klinker",
   "name": "",
-  "tone": "Серый",
+  "tone": "Синий",
   "badge": "",
   "hidden": false,
   "sort": 25,
@@ -991,7 +1016,8 @@
   "photos": [
    "assets/catalog/gc26_1.webp",
    "assets/catalog/gc26_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gc27",
@@ -1029,7 +1055,8 @@
   "photos": [
    "assets/catalog/gc27_1.webp",
    "assets/catalog/gc27_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gc28",
@@ -1067,14 +1094,15 @@
   "photos": [
    "assets/catalog/gc28_1.webp",
    "assets/catalog/gc28_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gc29",
   "code": "GC29",
   "series": "klinker",
   "name": "",
-  "tone": "Серый",
+  "tone": "Графит",
   "badge": "",
   "hidden": false,
   "sort": 28,
@@ -1105,14 +1133,15 @@
   "photos": [
    "assets/catalog/gc29_1.webp",
    "assets/catalog/gc29_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gc30",
   "code": "GC30",
   "series": "klinker",
   "name": "",
-  "tone": "Серый",
+  "tone": "Графит",
   "badge": "",
   "hidden": false,
   "sort": 29,
@@ -1143,14 +1172,15 @@
   "photos": [
    "assets/catalog/gc30_1.webp",
    "assets/catalog/gc30_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gc31",
   "code": "GC31",
   "series": "klinker",
   "name": "",
-  "tone": "Серый",
+  "tone": "Чёрный",
   "badge": "",
   "hidden": false,
   "sort": 30,
@@ -1181,14 +1211,15 @@
   "photos": [
    "assets/catalog/gc31_1.webp",
    "assets/catalog/gc31_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gc32",
   "code": "GC32",
   "series": "klinker",
   "name": "",
-  "tone": "Серый",
+  "tone": "Графит",
   "badge": "",
   "hidden": false,
   "sort": 31,
@@ -1219,14 +1250,15 @@
   "photos": [
    "assets/catalog/gc32_1.webp",
    "assets/catalog/gc32_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gc33",
   "code": "GC33",
   "series": "klinker",
   "name": "",
-  "tone": "Серый",
+  "tone": "Бежевый",
   "badge": "",
   "hidden": false,
   "sort": 32,
@@ -1257,14 +1289,15 @@
   "photos": [
    "assets/catalog/gc33_1.webp",
    "assets/catalog/gc33_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gc34",
   "code": "GC34",
   "series": "klinker",
   "name": "",
-  "tone": "Коричневый",
+  "tone": "Синий",
   "badge": "",
   "hidden": false,
   "sort": 33,
@@ -1295,7 +1328,8 @@
   "photos": [
    "assets/catalog/gc34_1.webp",
    "assets/catalog/gc34_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gc35",
@@ -1329,14 +1363,15 @@
   "photos": [
    "assets/catalog/gc35_1.webp",
    "assets/catalog/gc35_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gc36",
   "code": "GC36",
   "series": "klinker",
   "name": "",
-  "tone": "Коричневый",
+  "tone": "Рыжий",
   "badge": "",
   "hidden": false,
   "sort": 35,
@@ -1367,7 +1402,8 @@
   "photos": [
    "assets/catalog/gc36_1.webp",
    "assets/catalog/gc36_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gc37",
@@ -1405,14 +1441,15 @@
   "photos": [
    "assets/catalog/gc37_1.webp",
    "assets/catalog/gc37_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gc38",
   "code": "GC38",
   "series": "klinker",
   "name": "",
-  "tone": "Коричневый",
+  "tone": "Рыжий",
   "badge": "",
   "hidden": false,
   "sort": 37,
@@ -1443,14 +1480,15 @@
   "photos": [
    "assets/catalog/gc38_1.webp",
    "assets/catalog/gc38_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gr01",
   "code": "GR01",
   "series": "rigel",
   "name": "",
-  "tone": "Серый",
+  "tone": "Графит",
   "badge": "",
   "hidden": false,
   "sort": 38,
@@ -1481,14 +1519,15 @@
   "photos": [
    "assets/catalog/gr01_1.webp",
    "assets/catalog/gr01_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gr02",
   "code": "GR02",
   "series": "rigel",
   "name": "",
-  "tone": "Коричневый",
+  "tone": "Бордовый",
   "badge": "",
   "hidden": false,
   "sort": 39,
@@ -1519,7 +1558,8 @@
   "photos": [
    "assets/catalog/gr02_1.webp",
    "assets/catalog/gr02_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gr03",
@@ -1557,14 +1597,15 @@
   "photos": [
    "assets/catalog/gr03_1.webp",
    "assets/catalog/gr03_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gr04",
   "code": "GR04",
   "series": "rigel",
   "name": "",
-  "tone": "Серый",
+  "tone": "Чёрный",
   "badge": "",
   "hidden": false,
   "sort": 41,
@@ -1591,14 +1632,15 @@
   "photos": [
    "assets/catalog/gr04_1.webp",
    "assets/catalog/gr04_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gr05",
   "code": "GR05",
   "series": "rigel",
   "name": "",
-  "tone": "Серый",
+  "tone": "Чёрный",
   "badge": "",
   "hidden": false,
   "sort": 42,
@@ -1629,7 +1671,8 @@
   "photos": [
    "assets/catalog/gr05_1.webp",
    "assets/catalog/gr05_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gr06",
@@ -1667,7 +1710,8 @@
   "photos": [
    "assets/catalog/gr06_1.webp",
    "assets/catalog/gr06_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gr07",
@@ -1705,14 +1749,15 @@
   "photos": [
    "assets/catalog/gr07_1.webp",
    "assets/catalog/gr07_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gr08",
   "code": "GR08",
   "series": "rigel",
   "name": "",
-  "tone": "Коричневый",
+  "tone": "Рыжий",
   "badge": "",
   "hidden": false,
   "sort": 45,
@@ -1743,14 +1788,15 @@
   "photos": [
    "assets/catalog/gr08_1.webp",
    "assets/catalog/gr08_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gr09",
   "code": "GR09",
   "series": "rigel",
   "name": "",
-  "tone": "Серый",
+  "tone": "Бежевый",
   "badge": "",
   "hidden": false,
   "sort": 46,
@@ -1781,7 +1827,8 @@
   "photos": [
    "assets/catalog/gr09_1.webp",
    "assets/catalog/gr09_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gr10",
@@ -1819,14 +1866,15 @@
   "photos": [
    "assets/catalog/gr10_1.webp",
    "assets/catalog/gr10_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gr11",
   "code": "GR11",
   "series": "rigel",
   "name": "",
-  "tone": "Коричневый",
+  "tone": "Рыжий",
   "badge": "",
   "hidden": false,
   "sort": 48,
@@ -1861,14 +1909,15 @@
   "photos": [
    "assets/catalog/gr11_1.webp",
    "assets/catalog/gr11_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gr12",
   "code": "GR12",
   "series": "rigel",
   "name": "",
-  "tone": "Серый",
+  "tone": "Графит",
   "badge": "",
   "hidden": false,
   "sort": 49,
@@ -1899,14 +1948,15 @@
   "photos": [
    "assets/catalog/gr12_1.webp",
    "assets/catalog/gr12_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gr13",
   "code": "GR13",
   "series": "rigel",
   "name": "",
-  "tone": "Серый",
+  "tone": "Графит",
   "badge": "",
   "hidden": false,
   "sort": 50,
@@ -1937,14 +1987,15 @@
   "photos": [
    "assets/catalog/gr13_1.webp",
    "assets/catalog/gr13_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gr14",
   "code": "GR14",
   "series": "rigel",
   "name": "",
-  "tone": "Серый",
+  "tone": "Бордовый",
   "badge": "",
   "hidden": false,
   "sort": 51,
@@ -1975,14 +2026,15 @@
   "photos": [
    "assets/catalog/gr14_1.webp",
    "assets/catalog/gr14_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gr15",
   "code": "GR15",
   "series": "rigel",
   "name": "",
-  "tone": "Серый",
+  "tone": "Бордовый",
   "badge": "",
   "hidden": false,
   "sort": 52,
@@ -2013,14 +2065,15 @@
   "photos": [
    "assets/catalog/gr15_1.webp",
    "assets/catalog/gr15_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gr16",
   "code": "GR16",
   "series": "rigel",
   "name": "",
-  "tone": "Серый",
+  "tone": "Графит",
   "badge": "",
   "hidden": false,
   "sort": 53,
@@ -2051,14 +2104,15 @@
   "photos": [
    "assets/catalog/gr16_1.webp",
    "assets/catalog/gr16_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gr17",
   "code": "GR17",
   "series": "rigel",
   "name": "",
-  "tone": "Серый",
+  "tone": "Графит",
   "badge": "",
   "hidden": false,
   "sort": 54,
@@ -2089,14 +2143,15 @@
   "photos": [
    "assets/catalog/gr17_1.webp",
    "assets/catalog/gr17_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gr18",
   "code": "GR18",
   "series": "rigel",
   "name": "",
-  "tone": "Серый",
+  "tone": "Бордовый",
   "badge": "",
   "hidden": false,
   "sort": 55,
@@ -2127,7 +2182,8 @@
   "photos": [
    "assets/catalog/gr18_1.webp",
    "assets/catalog/gr18_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gr19",
@@ -2165,7 +2221,8 @@
   "photos": [
    "assets/catalog/gr19_1.webp",
    "assets/catalog/gr19_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gr20",
@@ -2203,7 +2260,8 @@
   "photos": [
    "assets/catalog/gr20_1.webp",
    "assets/catalog/gr20_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gr21",
@@ -2245,7 +2303,8 @@
   "photos": [
    "assets/catalog/gr21_1.webp",
    "assets/catalog/gr21_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gr22",
@@ -2283,7 +2342,8 @@
   "photos": [
    "assets/catalog/gr22_1.webp",
    "assets/catalog/gr22_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gr23",
@@ -2325,14 +2385,15 @@
   "photos": [
    "assets/catalog/gr23_1.webp",
    "assets/catalog/gr23_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gr24",
   "code": "GR24",
   "series": "rigel",
   "name": "",
-  "tone": "Серый",
+  "tone": "Графит",
   "badge": "",
   "hidden": false,
   "sort": 61,
@@ -2363,14 +2424,15 @@
   "photos": [
    "assets/catalog/gr24_1.webp",
    "assets/catalog/gr24_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gr25",
   "code": "GR25",
   "series": "rigel",
   "name": "",
-  "tone": "Серый",
+  "tone": "Чёрный",
   "badge": "",
   "hidden": false,
   "sort": 62,
@@ -2401,14 +2463,15 @@
   "photos": [
    "assets/catalog/gr25_1.webp",
    "assets/catalog/gr25_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gr26",
   "code": "GR26",
   "series": "rigel",
   "name": "",
-  "tone": "Серый",
+  "tone": "Чёрный",
   "badge": "",
   "hidden": false,
   "sort": 63,
@@ -2439,7 +2502,8 @@
   "photos": [
    "assets/catalog/gr26_1.webp",
    "assets/catalog/gr26_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gr27",
@@ -2477,7 +2541,8 @@
   "photos": [
    "assets/catalog/gr27_1.webp",
    "assets/catalog/gr27_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gr28",
@@ -2515,14 +2580,15 @@
   "photos": [
    "assets/catalog/gr28_1.webp",
    "assets/catalog/gr28_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gr29",
   "code": "GR29",
   "series": "rigel",
   "name": "",
-  "tone": "Серый",
+  "tone": "Чёрный",
   "badge": "",
   "hidden": false,
   "sort": 66,
@@ -2553,14 +2619,15 @@
   "photos": [
    "assets/catalog/gr29_1.webp",
    "assets/catalog/gr29_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gr30",
   "code": "GR30",
   "series": "rigel",
   "name": "",
-  "tone": "Серый",
+  "tone": "Чёрный",
   "badge": "",
   "hidden": false,
   "sort": 67,
@@ -2591,7 +2658,8 @@
   "photos": [
    "assets/catalog/gr30_1.webp",
    "assets/catalog/gr30_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gr31",
@@ -2629,7 +2697,8 @@
   "photos": [
    "assets/catalog/gr31_1.webp",
    "assets/catalog/gr31_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gr32",
@@ -2667,7 +2736,8 @@
   "photos": [
    "assets/catalog/gr32_1.webp",
    "assets/catalog/gr32_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gr33",
@@ -2709,14 +2779,15 @@
   "photos": [
    "assets/catalog/gr33_1.webp",
    "assets/catalog/gr33_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gr34",
   "code": "GR34",
   "series": "rigel",
   "name": "",
-  "tone": "Серый",
+  "tone": "Синий",
   "badge": "",
   "hidden": false,
   "sort": 71,
@@ -2747,7 +2818,8 @@
   "photos": [
    "assets/catalog/gr34_1.webp",
    "assets/catalog/gr34_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gr35",
@@ -2781,7 +2853,8 @@
   "photos": [
    "assets/catalog/gr35_1.webp",
    "assets/catalog/gr35_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gr36",
@@ -2815,14 +2888,15 @@
   "photos": [
    "assets/catalog/gr36_1.webp",
    "assets/catalog/gr36_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gr37",
   "code": "GR37",
   "series": "rigel",
   "name": "",
-  "tone": "Коричневый",
+  "tone": "Рыжий",
   "badge": "",
   "hidden": false,
   "sort": 74,
@@ -2853,14 +2927,15 @@
   "photos": [
    "assets/catalog/gr37_1.webp",
    "assets/catalog/gr37_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gr38",
   "code": "GR38",
   "series": "rigel",
   "name": "",
-  "tone": "Коричневый",
+  "tone": "Рыжий",
   "badge": "",
   "hidden": false,
   "sort": 75,
@@ -2895,14 +2970,15 @@
   "photos": [
    "assets/catalog/gr38_1.webp",
    "assets/catalog/gr38_2.webp"
-  ]
+  ],
+  "mix": true
  },
  {
   "id": "gb01",
   "code": "GB01",
   "series": "blok",
   "name": "",
-  "tone": "Коричневый",
+  "tone": "Бордовый",
   "badge": "",
   "hidden": false,
   "sort": 76,
@@ -2937,14 +3013,15 @@
   "photos": [
    "assets/catalog/gb01_1.webp",
    "assets/catalog/gb01_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb02",
   "code": "GB02",
   "series": "blok",
   "name": "",
-  "tone": "Серый",
+  "tone": "Графит",
   "badge": "",
   "hidden": false,
   "sort": 77,
@@ -2975,14 +3052,15 @@
   "photos": [
    "assets/catalog/gb02_1.webp",
    "assets/catalog/gb02_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb03",
   "code": "GB03",
   "series": "blok",
   "name": "",
-  "tone": "Коричневый",
+  "tone": "Бордовый",
   "badge": "",
   "hidden": false,
   "sort": 78,
@@ -3013,14 +3091,15 @@
   "photos": [
    "assets/catalog/gb03_1.webp",
    "assets/catalog/gb03_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb04",
   "code": "GB04",
   "series": "blok",
   "name": "",
-  "tone": "Серый",
+  "tone": "Синий",
   "badge": "",
   "hidden": false,
   "sort": 79,
@@ -3055,7 +3134,8 @@
   "photos": [
    "assets/catalog/gb04_1.webp",
    "assets/catalog/gb04_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb05",
@@ -3097,7 +3177,8 @@
   "photos": [
    "assets/catalog/gb05_1.webp",
    "assets/catalog/gb05_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb06",
@@ -3135,7 +3216,8 @@
   "photos": [
    "assets/catalog/gb06_1.webp",
    "assets/catalog/gb06_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb07",
@@ -3177,14 +3259,15 @@
   "photos": [
    "assets/catalog/gb07_1.webp",
    "assets/catalog/gb07_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb08",
   "code": "GB08",
   "series": "blok",
   "name": "",
-  "tone": "Коричневый",
+  "tone": "Рыжий",
   "badge": "",
   "hidden": false,
   "sort": 83,
@@ -3215,14 +3298,15 @@
   "photos": [
    "assets/catalog/gb08_1.webp",
    "assets/catalog/gb08_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb09",
   "code": "GB09",
   "series": "blok",
   "name": "",
-  "tone": "Коричневый",
+  "tone": "Бежевый",
   "badge": "",
   "hidden": false,
   "sort": 84,
@@ -3257,14 +3341,15 @@
   "photos": [
    "assets/catalog/gb09_1.webp",
    "assets/catalog/gb09_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb10",
   "code": "GB10",
   "series": "blok",
   "name": "",
-  "tone": "Чёрный",
+  "tone": "Коричневый",
   "badge": "",
   "hidden": false,
   "sort": 85,
@@ -3295,14 +3380,15 @@
   "photos": [
    "assets/catalog/gb10_1.webp",
    "assets/catalog/gb10_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb11",
   "code": "GB11",
   "series": "blok",
   "name": "",
-  "tone": "Коричневый",
+  "tone": "Рыжий",
   "badge": "",
   "hidden": false,
   "sort": 86,
@@ -3337,14 +3423,15 @@
   "photos": [
    "assets/catalog/gb11_1.webp",
    "assets/catalog/gb11_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb12",
   "code": "GB12",
   "series": "blok",
   "name": "",
-  "tone": "Серый",
+  "tone": "Графит",
   "badge": "",
   "hidden": false,
   "sort": 87,
@@ -3375,14 +3462,15 @@
   "photos": [
    "assets/catalog/gb12_1.webp",
    "assets/catalog/gb12_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb13",
   "code": "GB13",
   "series": "blok",
   "name": "",
-  "tone": "Коричневый",
+  "tone": "Бордовый",
   "badge": "",
   "hidden": false,
   "sort": 88,
@@ -3413,14 +3501,15 @@
   "photos": [
    "assets/catalog/gb13_1.webp",
    "assets/catalog/gb13_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb14",
   "code": "GB14",
   "series": "blok",
   "name": "",
-  "tone": "Серый",
+  "tone": "Графит",
   "badge": "",
   "hidden": false,
   "sort": 89,
@@ -3451,7 +3540,8 @@
   "photos": [
    "assets/catalog/gb14_1.webp",
    "assets/catalog/gb14_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb15",
@@ -3493,14 +3583,15 @@
   "photos": [
    "assets/catalog/gb15_1.webp",
    "assets/catalog/gb15_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb16",
   "code": "GB16",
   "series": "blok",
   "name": "",
-  "tone": "Чёрный",
+  "tone": "Коричневый",
   "badge": "",
   "hidden": false,
   "sort": 91,
@@ -3531,7 +3622,8 @@
   "photos": [
    "assets/catalog/gb16_1.webp",
    "assets/catalog/gb16_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb17",
@@ -3573,7 +3665,8 @@
   "photos": [
    "assets/catalog/gb17_1.webp",
    "assets/catalog/gb17_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb18",
@@ -3611,14 +3704,15 @@
   "photos": [
    "assets/catalog/gb18_1.webp",
    "assets/catalog/gb18_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb19",
   "code": "GB19",
   "series": "blok",
   "name": "",
-  "tone": "Серый",
+  "tone": "Графит",
   "badge": "",
   "hidden": false,
   "sort": 94,
@@ -3649,7 +3743,8 @@
   "photos": [
    "assets/catalog/gb19_1.webp",
    "assets/catalog/gb19_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb20",
@@ -3687,7 +3782,8 @@
   "photos": [
    "assets/catalog/gb20_1.webp",
    "assets/catalog/gb20_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb21",
@@ -3729,7 +3825,8 @@
   "photos": [
    "assets/catalog/gb21_1.webp",
    "assets/catalog/gb21_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb22",
@@ -3767,7 +3864,8 @@
   "photos": [
    "assets/catalog/gb22_1.webp",
    "assets/catalog/gb22_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb23",
@@ -3805,14 +3903,15 @@
   "photos": [
    "assets/catalog/gb23_1.webp",
    "assets/catalog/gb23_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb24",
   "code": "GB24",
   "series": "blok",
   "name": "",
-  "tone": "Серый",
+  "tone": "Бежевый",
   "badge": "",
   "hidden": false,
   "sort": 99,
@@ -3843,14 +3942,15 @@
   "photos": [
    "assets/catalog/gb24_1.webp",
    "assets/catalog/gb24_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb25",
   "code": "GB25",
   "series": "blok",
   "name": "",
-  "tone": "Чёрный",
+  "tone": "Синий",
   "badge": "",
   "hidden": false,
   "sort": 100,
@@ -3881,7 +3981,8 @@
   "photos": [
    "assets/catalog/gb25_1.webp",
    "assets/catalog/gb25_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb26",
@@ -3919,14 +4020,15 @@
   "photos": [
    "assets/catalog/gb26_1.webp",
    "assets/catalog/gb26_2.webp"
-  ]
+  ],
+  "mix": false
  },
  {
   "id": "gb27",
   "code": "GB27",
   "series": "blok",
   "name": "",
-  "tone": "Коричневый",
+  "tone": "Рыжий",
   "badge": "",
   "hidden": false,
   "sort": 102,
@@ -3957,6 +4059,7 @@
   "photos": [
    "assets/catalog/gb27_1.webp",
    "assets/catalog/gb27_2.webp"
-  ]
+  ],
+  "mix": false
  }
 ]

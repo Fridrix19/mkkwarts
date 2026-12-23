@@ -221,7 +221,7 @@ switch ($action) {
                 'id' => $id, 'code' => $code, 'series' => in_array($c['series'] ?? '', $series, true) ? $c['series'] : $series[0],
                 'name' => str_in($c['name'] ?? '', 80), 'tone' => str_in($c['tone'] ?? '', 40), 'badge' => str_in($c['badge'] ?? '', 30),
                 'description' => str_in($c['description'] ?? '', 1000),
-                'hidden' => !empty($c['hidden']), 'sort' => $i, 'palette' => $pal,
+                'hidden' => !empty($c['hidden']), 'mix' => !empty($c['mix']), 'sort' => $i, 'palette' => $pal,
                 'sheet' => img_path_in($c['sheet'] ?? ''),
                 'photos' => array_values(array_filter(array_map('img_path_in', (array)($c['photos'] ?? [])))),
             ];

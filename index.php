@@ -170,6 +170,7 @@ $minPrice = min(array_map(fn($t) => $S['pricing']['use_promo'] ? $t['promo'] : $
           <div class="field">
             <span class="field__label">Цвет <b id="vizColorName"></b></span>
             <div class="swatches" id="vizSwatches"></div>
+            <button type="button" class="link-btn" id="vizFind">Найти по коду или оттенку</button>
           </div>
           <div class="field">
             <span class="field__label">Градиент / обжиг <small>+<?= h($S['pricing']['gradient_surcharge']) ?> ₽/м² за каждый цвет</small></span>
@@ -247,10 +248,15 @@ $minPrice = min(array_map(fn($t) => $S['pricing']['use_promo'] ? $t['promo'] : $
       <h2><?= h(t('cat_title')) ?></h2>
       <p><?= h(t('cat_text')) ?></p>
     </div>
-    <div class="filters">
-      <div class="seg" id="catSeries"></div>
-      <div class="chips" id="catTone"></div>
+    <div class="find">
+      <label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/></svg><input id="catQ" type="text" inputmode="search" enterkeyhint="search" maxlength="40" placeholder="Код или цвет" aria-label="Поиск по каталогу"><button type="button" aria-label="Очистить поиск" hidden></button></label>
+      <button type="button" class="sel" data-f="series" aria-haspopup="menu"></button>
+      <button type="button" class="sel" data-f="mix" aria-haspopup="menu"></button>
+      <button type="button" class="sel" data-f="sort" aria-haspopup="menu"></button>
+      <button type="button" class="find__more" id="catMoreF" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M6 10h8M8.5 14h3"/></svg>Фильтры<b hidden></b></button>
     </div>
+    <div class="tones" id="catTone" role="group" aria-label="Оттенок"></div>
+    <div class="found"><span id="catCount" role="status"></span><button type="button" class="link-btn" id="catReset" hidden>Сбросить</button></div>
     <div class="cards" id="catGrid"></div>
     <button class="btn btn--ghost btn--center" id="catMore" hidden>Показать ещё</button>
   </div>
@@ -309,8 +315,18 @@ $minPrice = min(array_map(fn($t) => $S['pricing']['use_promo'] ? $t['promo'] : $
   <button class="modal__close" data-close aria-label="Закрыть"></button>
   <div class="pick">
     <h3>Выберите цвет</h3>
+    <label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/></svg><input id="pickQ" type="text" inputmode="search" enterkeyhint="search" maxlength="40" placeholder="Код или цвет" aria-label="Поиск цвета"><button type="button" aria-label="Очистить поиск" hidden></button></label>
     <div class="seg" id="pickSeries"></div>
+    <div class="tones" id="pickTone" role="group" aria-label="Оттенок"></div>
     <div class="pick__grid" id="pickGrid"></div>
+  </div>
+</dialog>
+<dialog class="modal modal--sm modal--sheet" id="catFilters">
+  <button class="modal__close" data-close aria-label="Закрыть"></button>
+  <div class="form">
+    <h3>Фильтры</h3>
+    <div id="catFBody"></div>
+    <button type="button" class="btn btn--block" id="catFOk" data-close></button>
   </div>
 </dialog>
 <dialog class="modal" id="colorModal">

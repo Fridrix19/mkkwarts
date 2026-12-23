@@ -10,8 +10,8 @@
   <div class="wrap footer__in">
     <div><b><?= h($co['name']) ?></b><br><?= h($co['tagline']) ?></div>
     <div><a href="<?= h($phoneHref) ?>"><?= h($co['phone']) ?></a><?php if ($co['address']): ?><br><a href="<?= h($map['point']) ?>" target="_blank" rel="noopener"><?= h($co['address']) ?></a><?php endif; ?></div>
-    <div><a href="about.php">О компании</a><br><a href="#contacts">Контакты и реквизиты</a></div>
-    <div class="footer__legal">© <?= date('Y') ?> <?= h($rq['name'] ?? $co['name']) ?><?php if (!empty($rq['inn'])): ?><br>ИНН <?= h($rq['inn']) ?><?php endif; ?><?php if (!empty($rq['ogrn'])): ?><br>ОГРНИП <?= h($rq['ogrn']) ?><?php endif; ?></div>
+    <div><a href="about.php">О компании</a><br><a href="#contacts">Контакты</a></div>
+    <div class="footer__legal">© <?= date('Y') ?> <?= h($rq['name'] ?? $co['name']) ?><?php if (!empty($rq['inn'])): ?><br>ИНН <?= h($rq['inn']) ?><?php endif; ?><?php if (!empty($rq['ogrn'])): ?><br>ОГРНИП <?= h($rq['ogrn']) ?><?php endif; ?><?php foreach (['address', 'bank'] as $k): if (!empty($rq[$k])): ?><br><?= nl2br(h($rq[$k])) ?><?php endif; endforeach; ?></div>
   </div>
 </footer>
 

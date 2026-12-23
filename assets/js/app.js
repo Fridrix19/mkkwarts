@@ -68,16 +68,68 @@
     btn.innerHTML = `<i style="${swatchStyle(c)}"></i><span><b>${esc(c.code)}${c.name ? ' ' + esc(c.name) : ''}</b><small>${esc((SERIES[c.series] || {}).name || '')}${c.tone ? ' · ' + esc(c.tone.toLowerCase()) : ''}</small></span>`;
     btn.setAttribute('aria-label', 'Выбрать цвет. Сейчас ' + colorTitle(c)); btn.setAttribute('aria-haspopup', 'dialog');
   }
+  /* ---------- поиск и фильтры цветов: общие для каталога и окна выбора ---------- */
+  const TONES = { 'Бежевый': ['#b5a48c', 'песочный светлый кремовый'], 'Рыжий': ['#c07a3e', 'оранжевый терракотовый кирпичный медовый'], 'Красный': ['#a84338', 'кирпичный'], 'Бордовый': ['#6b464b', 'вишневый винный'], 'Коричневый': ['#5f4030', 'шоколадный'], 'Серый': ['#77736f', 'светло-серый'], 'Графит': ['#43444a', 'темно-серый антрацит'], 'Синий': ['#2a3a55', 'голубой темно-синий'], 'Чёрный': ['#141414', ''] };
+  const LIGHT = Object.fromEntries(COLORS.map(c => {
+    let l = 0, w = 0; (c.palette || []).forEach(p => { const n = parseInt(p.c.slice(1), 16); l += (.3 * (n >> 16) + .59 * (n >> 8 & 255) + .11 * (n & 255)) * p.w; w += p.w; });
+    return [c.id, w ? l / w : 128];
+  }));
+  const plain = t => String(t || '').toLowerCase().replace(/ё/g, 'е').trim();
+  // «гс 01», «ПС01» (не та раскладка) и «gc-1» — всё это GC01
+  const latin = t => t.replace(/[а-я]/g, x => ({ г: 'g', п: 'g', с: 'c', ц: 'c', р: 'r', к: 'r', б: 'b', в: 'b', и: 'b' }[x] || x));
+  const WORDS = Object.fromEntries(COLORS.map(c => [c.id, plain([c.name, c.tone, (TONES[c.tone] || [])[1], (SERIES[c.series] || {}).name, c.badge, c.mix ? 'обжиг переход пестрый разнотон' : 'однотонный ровный'].join(' ')).replace(/-/g, '').split(/\s+/)]));
+  function hitText(c, q) {
+    q = plain(q).replace(/(^|\s)([a-zа-я]{2})[\s-]+(\d)/g, '$1$2$3').replace(/-/g, ''); if (!q) return true;
+    const code = plain(c.code), nums = (code.match(/\d+/) || [''])[0];
+    return q.split(/[\s,]+/).filter(Boolean).every(t => {
+      if (/^\d+$/.test(t)) return nums.includes(t);
+      const l = latin(t), m = l.match(/^([a-z]+)0*(\d+)$/);
+      if (m) return code.startsWith(m[1]) && (+nums === +m[2] || nums.startsWith(l.slice(m[1].length)));
+      if (l.length < 3 && /^[a-z]+$/.test(l) && code.startsWith(l)) return true;
+      const stem = t.length > 4 ? t.slice(0, -2) : t; // «серые», «графитовый» → основа слова
+      return code.startsWith(l) || WORDS[c.id].some(w => w.startsWith(stem) || (w.length > 4 && t.startsWith(w)));
+    });
+  }
+  const newFilter = () => ({ q: '', series: '', tones: [], mix: '', sort: '' });
+  /** skip — какой фильтр не учитывать (чтобы посчитать, сколько цветов даст каждый его вариант). */
+  function findColors(f, skip) {
+    const l = COLORS.filter(c => (skip === 'series' || !f.series || c.series === f.series) && (skip === 'tones' || !f.tones.length || f.tones.includes(c.tone))
+      && (skip === 'mix' || !f.mix || !!c.mix === (f.mix === 'mix')) && hitText(c, f.q));
+    return f.sort ? l.slice().sort((a, b) => (LIGHT[b.id] - LIGHT[a.id]) * (f.sort === 'light' ? 1 : -1)) : l;
+  }
+  const plural = (n, a, b, c) => (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c);
+  const nColors = n => `${n} ${plural(n, 'цвет', 'цвета', 'цветов')}`;
+  function renderTones(el, f, redraw) {
+    const by = {}; findColors(f, 'tones').forEach(c => { if (c.tone) by[c.tone] = (by[c.tone] || 0) + 1; });
+    const order = Object.keys(TONES), all = [...new Set(COLORS.map(c => c.tone).filter(Boolean))].sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
+    const x = el.scrollLeft, foc = el.contains(document.activeElement) ? document.activeElement.dataset.t : null;
+    el.innerHTML = all.filter(t => by[t] || f.tones.includes(t)).map(t => {
+      const on = f.tones.includes(t), ex = COLORS.find(c => c.tone === t);
+      return `<button type="button" class="tone${on ? ' is-on' : ''}" aria-pressed="${on}" data-t="${esc(t)}"><i style="${TONES[t] ? 'background:' + TONES[t][0] : swatchStyle(ex)}"></i>${esc(t)}<small>${by[t] || 0}</small></button>`;
+    }).join('');
+    el.scrollLeft = x;
+    $$('button', el).forEach(b => { if (b.dataset.t === foc) b.focus({ preventScroll: true }); b.addEventListener('click', () => { const t = b.dataset.t; f.tones = f.tones.includes(t) ? f.tones.filter(y => y !== t) : f.tones.concat(t); redraw(); }); });
+  }
+  function bindSearch(inp, f, redraw) {
+    const x = inp.parentElement.querySelector('button');
+    inp.addEventListener('input', () => { f().q = inp.value; x.hidden = !inp.value; redraw(); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } if (e.key === 'Escape' && inp.value) { e.preventDefault(); e.stopPropagation(); x.click(); } });
+    x.addEventListener('click', e => { e.preventDefault(); inp.value = ''; f().q = ''; x.hidden = true; redraw(); inp.focus(); });
+  }
+
+  let pickF = newFilter(), pickDraw = () => {};
+  bindSearch($('#pickQ'), () => pickF, () => pickDraw());
   function pickColor(current, cb) {
-    const m = $('#pickModal'); let ser = (BY_ID[current] || COLORS[0]).series;
-    const draw = () => {
-      renderSeriesSeg($('#pickSeries'), ser, id => { ser = id; draw(); });
-      const grid = $('#pickGrid');
-      grid.innerHTML = COLORS.filter(c => c.series === ser).map(c => `<button data-id="${c.id}" class="${c.id === current ? 'is-on' : ''}" aria-pressed="${c.id === current}"><img src="${esc(c.sheet || (c.photos || [])[0] || '')}" alt="" loading="lazy"><b>${esc(c.code)}</b><small>${esc(c.name || c.tone || '')}</small></button>`).join('');
+    const m = $('#pickModal'), grid = $('#pickGrid'); pickF = newFilter(); $('#pickQ').value = ''; $('#pickQ').nextElementSibling.hidden = true; $('#pickTone').scrollLeft = 0;
+    pickDraw = () => {
+      renderSeriesSeg($('#pickSeries'), pickF.series, id => { pickF.series = id; pickDraw(); }, true);
+      renderTones($('#pickTone'), pickF, () => pickDraw());
+      grid.innerHTML = findColors(pickF).map(c => `<button data-id="${c.id}" class="${c.id === current ? 'is-on' : ''}" aria-pressed="${c.id === current}"><img src="${esc(c.sheet || (c.photos || [])[0] || '')}" alt="" loading="lazy"><b>${esc(c.code)}</b><small>${esc(c.name || c.tone || '')}</small></button>`).join('')
+        || '<p class="muted pick__none">Ничего не нашлось. Попробуйте другой код или оттенок.</p>';
       $$('button', grid).forEach(b => b.addEventListener('click', () => { m.close(); cb(b.dataset.id); }));
-      grid.scrollTop = 0; const on = $('.is-on', grid); if (on) on.scrollIntoView({ block: 'center' });
+      grid.scrollTop = 0;
     };
-    m.showModal(); draw();
+    m.showModal(); pickDraw(); const on = $('.is-on', grid); if (on) grid.scrollTop = on.offsetTop - grid.offsetTop - 16;
   }
   function renderViz() {
     renderSeriesSeg($('#vizSeries'), viz.series, id => {
@@ -98,6 +150,7 @@
     $('#vizLabel').textContent = c ? colorTitle(c) + (viz.grads.length ? ' + ' + viz.grads.map(g => GRADS[g].name.toLowerCase()).join(', ') : '') + ' · оттенок на экране примерный' : '';
     draw();
   }
+  $('#vizFind').addEventListener('click', () => $('#quickColor').click());
   $('#quickColor').addEventListener('click', () => pickColor(viz.color, id => { touched = true; viz.series = BY_ID[id].series; viz.color = id; renderViz(); }));
   let raf, brick = null;
   const matOf = c => ({ palette: c.palette, series: SERIES[c.series], mortar: viz.mortar, grads: viz.grads.map(g => GRADS[g]) });
@@ -472,26 +525,47 @@
   });
 
   /* ---------- каталог ---------- */
-  const cat = { series: '', tone: '', limit: 24 };
+  const PAGE = () => (isPhone() ? 6 : 8);
+  let cat = newFilter(), catLimit = PAGE();
+  const OPTS = {
+    series: { title: 'Формат кирпича', any: 'Любой формат', list: () => S.series.filter(s => COLORS.some(c => c.series === s.id)).map(s => ({ value: s.id, label: s.name, note: s.brick })) },
+    mix: { title: 'Рисунок', any: 'Любой рисунок', list: () => (COLORS.some(c => c.mix) ? [{ value: 'plain', label: 'Однотонный' }, { value: 'mix', label: 'С переходом цвета' }] : []) },
+    sort: { title: 'Порядок', any: 'По коду', list: () => [{ value: 'light', label: 'Сначала светлые' }, { value: 'dark', label: 'Сначала тёмные' }] },
+  };
+  const optList = k => [{ value: '', label: OPTS[k].any }].concat(OPTS[k].list());
+  function setCat(patch) { Object.assign(cat, patch); catLimit = PAGE(); renderCatalog(); }
+  function resetCat(patch) { cat = Object.assign(newFilter(), patch); catLimit = PAGE(); $('#catQ').value = ''; $('#catQ').nextElementSibling.hidden = true; renderCatalog(); }
+  bindSearch($('#catQ'), () => cat, () => setCat({}));
+  $$('.find [data-f]').forEach(b => {
+    const k = b.dataset.f; b.hidden = !OPTS[k].list().length;
+    b.addEventListener('click', () => window.UI.menu(b, optList(k).map(o => ({ ...o, on: o.value === cat[k] })), o => setCat({ [k]: o.value }), { title: OPTS[k].title }));
+  });
+  function renderCatSheet() {
+    $('#catFBody').innerHTML = Object.keys(OPTS).filter(k => OPTS[k].list().length).map(k => `<div class="field"><span class="field__label">${OPTS[k].title}</span><div class="chips">${optList(k).map(o => `<button type="button" class="chip${o.value === cat[k] ? ' is-on' : ''}" aria-pressed="${o.value === cat[k]}" data-k="${k}" data-v="${esc(o.value)}">${esc(o.label)}</button>`).join('')}</div></div>`).join('');
+    $$('#catFBody [data-k]').forEach(b => b.addEventListener('click', () => { setCat({ [b.dataset.k]: b.dataset.v }); renderCatSheet(); }));
+    const n = findColors(cat).length; $('#catFOk').textContent = n ? 'Показать ' + nColors(n) : 'Ничего не найдено';
+  }
+  $('#catMoreF').addEventListener('click', () => { renderCatSheet(); $('#catFilters').showModal(); });
+  $('#catReset').addEventListener('click', () => resetCat());
   function renderCatalog() {
-    renderSeriesSeg($('#catSeries'), cat.series, id => { cat.series = id; cat.tone = ''; cat.limit = 24; renderCatalog(); }, true);
-    const inSeries = COLORS.filter(c => !cat.series || c.series === cat.series);
-    const tones = [...new Set(inSeries.map(c => c.tone).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ru'));
-    $('#catTone').innerHTML = ['', ...tones].map(t => `<button class="chip${t === cat.tone ? ' is-on' : ''}" data-t="${esc(t)}">${t ? esc(t) : 'Все оттенки'}</button>`).join('');
-    $$('#catTone .chip').forEach(b => b.addEventListener('click', () => { cat.tone = b.dataset.t; cat.limit = 24; renderCatalog(); }));
-    const list = inSeries.filter(c => !cat.tone || c.tone === cat.tone);
-    $('#catGrid').innerHTML = list.slice(0, cat.limit).map(c => `
+    $$('.find [data-f]').forEach(b => { const k = b.dataset.f, o = optList(k).find(x => x.value === cat[k]); b.innerHTML = `<span>${esc(o.label)}</span>`; b.classList.toggle('is-set', !!cat[k]); b.setAttribute('aria-label', OPTS[k].title + ': ' + o.label); });
+    const n = ['series', 'mix', 'sort'].filter(k => cat[k]).length, bn = $('#catMoreF b'); bn.textContent = n; bn.hidden = !n;
+    renderTones($('#catTone'), cat, () => setCat({}));
+    const list = findColors(cat), any = cat.q.trim() || cat.series || cat.mix || cat.tones.length;
+    $('#catCount').textContent = list.length ? `${any ? 'Найдено: ' : ''}${nColors(list.length)}, от\u00A0${num(minPrice)}\u00A0₽/м²` : '';
+    $('#catReset').hidden = !(any || cat.sort) || !list.length;
+    $('#catGrid').innerHTML = list.slice(0, catLimit).map(c => `
       <button class="card-c" data-id="${c.id}">
         <span class="card-c__img"><img src="${esc(c.sheet || (c.photos || [])[0] || '')}" alt="${esc(colorTitle(c))}" loading="lazy"></span>
         ${c.badge ? `<span class="card-c__badge">${esc(c.badge)}</span>` : ''}
-        <span class="card-c__meta"><b>${esc(c.code)}</b>${c.name ? ' ' + esc(c.name) : ''}<small>${esc(SERIES[c.series] ? SERIES[c.series].name : '')}${c.tone ? ' · ' + esc(c.tone.toLowerCase()) : ''}</small></span>
-        <span class="card-c__price">от ${num(minPrice)} ₽/м²</span>
-      </button>`).join('') || '<p class="muted">Нет цветов с такими параметрами.</p>';
+        <span class="card-c__meta"><b>${esc(c.code)}</b>${c.name ? ' ' + esc(c.name) : ''}<small>${esc([c.tone, (SERIES[c.series] || {}).name].filter(Boolean).join(' · '))}</small></span>
+      </button>`).join('') || `<div class="none"><b>Таких цветов не нашлось</b><p>Проверьте код или уберите часть фильтров. Можем подобрать похожий цвет по вашему фото.</p><div><button class="btn" data-none="reset">Показать все цвета</button><button class="btn btn--ghost" data-none="lead">Помогите подобрать</button></div></div>`;
     $$('#catGrid .card-c').forEach(b => b.addEventListener('click', () => openColor(b.dataset.id)));
-    const more = $('#catMore'); more.hidden = list.length <= cat.limit;
-    more.textContent = `Показать ещё (${list.length - cat.limit})`;
+    $$('#catGrid [data-none]').forEach(b => b.addEventListener('click', () => (b.dataset.none === 'reset' ? resetCat() : openLead('Помогите подобрать цвет' + (cat.q ? ': ' + cat.q : '')))));
+    const more = $('#catMore'), left = list.length - catLimit; more.hidden = left <= 0;
+    more.textContent = `Показать ещё ${Math.min(left, PAGE() * 2)} из ${left}`;
   }
-  $('#catMore').addEventListener('click', () => { cat.limit += 24; renderCatalog(); });
+  $('#catMore').addEventListener('click', () => { const at = catLimit; catLimit += PAGE() * 2; renderCatalog(); const c = $$('#catGrid .card-c')[at]; if (c) c.focus({ preventScroll: true }); });
 
   /* ---------- карточка цвета ---------- */
   const colorModal = $('#colorModal');
@@ -556,7 +630,7 @@
         <p class="muted small">Лист ${esc(s.sheet)} · ${num(s.sheet_area, 2)} м² · кирпич ${esc(s.brick)} · ${COLORS.filter(c => c.series === s.id).length} цветов</p>
         <button class="link-btn" data-s="${s.id}">Смотреть цвета</button></div></article>`;
     }).join('');
-    $$('#seriesCards [data-s]').forEach(b => b.addEventListener('click', () => { cat.series = b.dataset.s; cat.tone = ''; renderCatalog(); $('#catalog').scrollIntoView({ behavior: 'smooth' }); }));
+    $$('#seriesCards [data-s]').forEach(b => b.addEventListener('click', () => { resetCat({ series: b.dataset.s }); $('#catalog').scrollIntoView({ behavior: 'smooth' }); }));
   }
 
   /* ---------- заявки: окно, меню и формы — в common.js; здесь только расчёт и цвет ---------- */

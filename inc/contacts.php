@@ -1,5 +1,5 @@
-<?php /* Контакты: адрес, карта, реквизиты ИП и форма. Ожидает: $co, $phoneHref. */
-$map = map_links($co); $rq = settings()['requisites'] ?? []; ?>
+<?php /* Контакты: адрес, карта и форма. Данные ИП — в подвале, один раз. Ожидает: $co, $phoneHref. */
+$map = map_links($co); ?>
 <section class="section section--dark" id="contacts">
   <div class="wrap contact">
     <div class="contact__text">
@@ -29,14 +29,6 @@ $map = map_links($co); $rq = settings()['requisites'] ?? []; ?>
     </form>
     <?php if ($map['widget']): ?>
     <div class="map" id="map" data-src="<?= h($map['widget']) ?>"></div>
-    <?php endif; ?>
-    <?php if (!empty($rq['name'])): ?>
-    <dl class="reqs">
-      <div><dt>Продавец</dt><dd><?= h($rq['name']) ?></dd></div>
-      <?php foreach (['inn' => 'ИНН', 'ogrn' => 'ОГРНИП', 'address' => 'Юридический адрес', 'bank' => 'Банк'] as $k => $n): if (!empty($rq[$k])): ?>
-      <div><dt><?= $n ?></dt><dd><?= nl2br(h($rq[$k])) ?></dd></div>
-      <?php endif; endforeach; ?>
-    </dl>
     <?php endif; ?>
   </div>
 </section>

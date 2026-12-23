@@ -432,6 +432,7 @@
         <label class="input"><span>Серия</span><select name="series">${S.series.map(s => `<option value="${s.id}" ${s.id === e.series ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
         ${field('Название', 'name', e.name, { ph: 'Например: Долина света' })}<div class="withbtn">${field('Оттенок', 'tone', e.tone, { ph: 'Коричневый', hint: 'для фильтра в каталоге' })}<button type="button" class="ico ico--down" data-tones aria-label="Готовые оттенки"></button></div></div>
       ${field('Описание', 'description', e.description || '', { area: true, rows: 2, hint: 'необязательно; если пусто — описание серии' })}
+      ${toggle('С переходом цвета (обжиг, пёстрая кладка) — для фильтра в каталоге', 'mix', e.mix)}
       <div class="field"><span class="field__label">Образец листа <small>картинка в каталоге</small></span><div data-sheet></div></div>
       <div class="field"><span class="field__label">Оттенки для 3D <small>число — как часто встречается</small></span>
         <div class="pal" data-pal></div>
@@ -481,6 +482,7 @@
     const del = $('[data-del]', dlg);
     if (del) del.addEventListener('click', async () => { if (!await ask(`Удалить цвет ${c.code}? Он пропадёт с сайта после сохранения.`)) return; COLORS.splice(COLORS.indexOf(c), 1); touch(); close(); redraw(); });
     $('[data-ok]', dlg).addEventListener('click', () => {
+      e.mix = $('[name=mix]', dlg).checked;
       if (!e.code.trim()) return toast('Укажите код цвета', true);
       if (!e.palette.length) return toast('Добавьте хотя бы один оттенок в палитру', true);
       if (isNew) COLORS.push(e); else Object.assign(c, e);
