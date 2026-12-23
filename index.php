@@ -120,7 +120,6 @@ $minPrice = min(array_map(fn($t) => $S['pricing']['use_promo'] ? $t['promo'] : $
         </div>
         <canvas id="vizCanvas" width="1200" height="760" aria-label="Визуализация кладки в выбранном цвете" hidden></canvas>
         <div class="viz__label" id="vizLabel"></div>
-        <div class="viz__opbar" id="opBar" hidden></div>
         <div class="viz__tools">
           <div class="seg" id="vizScene"><button class="is-on" data-scene="house">Дом</button><button data-scene="wall">Стена крупно</button></div>
           <div class="viz__views" id="vizViews">
@@ -296,7 +295,9 @@ $minPrice = min(array_map(fn($t) => $S['pricing']['use_promo'] ? $t['promo'] : $
   <div class="wrap">
     <div class="section__head"><h2><?= h(t('steps_title')) ?></h2></div>
     <ol class="steps">
-      <?php foreach ($S['steps'] as $st): ?><li><?= icon_svg(icon_for($st)) ?><h3><?= h($st['title']) ?></h3><p><?= h($st['text']) ?></p></li><?php endforeach; ?>
+      <?php foreach ($S['steps'] as $st): $ic = icon_for($st); $go = ['fan' => ['try', '#try', 'Примерить на доме'], 'calc' => ['calc', '#calc', 'Рассчитать стоимость']][$ic] ?? null; ?>
+      <li><?= icon_svg($ic) ?><div><h3><?= h($st['title']) ?></h3><p><?= h($st['text']) ?></p><?php if ($go && on($go[0])): ?><a class="link-btn" href="<?= $go[1] ?>"><?= $go[2] ?></a><?php endif; ?></div></li>
+      <?php endforeach; ?>
     </ol>
   </div>
 </section>

@@ -41,7 +41,7 @@ function pageFriendly(el) {
   return { setFull(v) { full = v; apply(); } };
 }
 
-function mount(container, cb) {
+function mount(container) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.shadowMap.enabled = true;
@@ -108,7 +108,7 @@ function mount(container, cb) {
   const sillMat = new THREE.MeshStandardMaterial({ color: 0xd8d5cf, roughness: 0.4, metalness: 0.4 });
 
   const houseGroup = new THREE.Group(); scene.add(houseGroup);
-  let house = null, selected = null, wallGroups = {}, openingMeshes = [];
+  let house = null, selected = null, wallGroups = {};
 
   function wallTransform(h, wall) {
     const g = new THREE.Group();
@@ -186,7 +186,7 @@ function mount(container, cb) {
       gm.castShadow = gm.receiveShadow = true; gm.userData.wall = wall;
       g.add(gm);
     }
-    h.openings.filter(o => o.wall === wall).forEach(o => { const v = openingVisual(o); g.add(v); openingMeshes.push(v); });
+    h.openings.filter(o => o.wall === wall).forEach(o => { g.add(openingVisual(o)); });
     g.userData.wall = wall;
     return g;
   }
@@ -227,7 +227,7 @@ function mount(container, cb) {
   }
 
   function build() {
-    houseGroup.clear(); wallGroups = {}; openingMeshes = [];
+    houseGroup.clear(); wallGroups = {};
     const h = house;
     houseGroup.add(box(h.L + 0.06, PLINTH, h.W + 0.06, plinthMat, 0, PLINTH / 2, 0));
     for (const w of HM().WALLS) { const g = buildWall(h, w.id); wallGroups[w.id] = g; houseGroup.add(g); }
@@ -261,83 +261,23 @@ function mount(container, cb) {
     anim = { t: 0, from: camera.position.clone(), to: controls.target.clone().add(v.setLength(d)), tFrom: controls.target.clone(), tTo: controls.target.clone() };
   }
 
-  // ---- перетаскивание проёмов ----
-  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-  let drag = null, downAt = null;
-  function setNdc(e) {
-    const r = renderer.domElement.getBoundingClientRect();
-    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(ndc, camera);
-  }
-  function hitOpening() {
-    const hits = ray.intersectObjects(openingMeshes, true);
-    return hits.length ? hits[0].object.userData.opId : null;
-  }
-  function wallLocalHit(wall) {
-    const g = wallGroups[wall];
-    const n = new THREE.Vector3(0, 0, 1).applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion()));
-    const p = g.localToWorld(new THREE.Vector3(0, 0, D));
-    const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(n, p);
-    const out = new THREE.Vector3();
-    if (!ray.ray.intersectPlane(plane, out)) return null;
-    return g.worldToLocal(out);
-  }
+  // ---- касания ----
   const el = renderer.domElement;
-  el.addEventListener('pointerdown', e => {
-    setNdc(e); downAt = { x: e.clientX, y: e.clientY };
-    anim = null;
-    const id = hitOpening();
-    // пальцем проёмы не двигаем: на телефоне люди крутят дом и случайно сдвигали окна. Касание только выделяет.
-    if (!id || e.pointerType === 'touch') return;
-    const op = house.openings.find(o => o.id === id);
-    const lp = wallLocalHit(op.wall);
-    if (!lp) return;
-    drag = { op, dx: lp.x - op.x, dy: lp.y - op.y, start: { x: op.x, y: op.y }, moved: false };
-    controls.enabled = false;
-    el.setPointerCapture(e.pointerId);
-    select(id, true);
-  });
-  el.addEventListener('pointermove', e => {
-    if (e.pointerType === 'touch') return;
-    setNdc(e);
-    if (!drag) { el.style.cursor = hitOpening() ? 'grab' : ''; return; }
-    el.style.cursor = 'grabbing';
-    const lp = wallLocalHit(drag.op.wall); if (!lp) return;
-    const t = HM().fit(house, { ...drag.op, x: lp.x - drag.dx, y: drag.op.type === 'door' || drag.op.type === 'gate' ? drag.op.y : lp.y - drag.dy });
-    if (HM().valid(house, t) && (t.x !== drag.op.x || t.y !== drag.op.y)) {
-      drag.op.x = t.x; drag.op.y = t.y; drag.moved = true;
-      rebuildWall(drag.op.wall);
-      cb.onChange && cb.onChange(drag.op, true);
-    }
-  });
-  const end = e => {
-    if (drag) {
-      if (drag.moved) cb.onChange && cb.onChange(drag.op, false);
-      drag = null; controls.enabled = true; el.style.cursor = '';
-    } else if (downAt && e.type === 'pointerup' && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < (e.pointerType === 'touch' ? 10 : 5)) {
-      setNdc(e); const id = hitOpening();
-      if (id && e.pointerType === 'touch') select(id, true); else if (!id && selected) select(null, true);
-    }
-    downAt = null;
-  };
-  el.addEventListener('pointerup', end);
-  el.addEventListener('pointercancel', end);
+  // окна и двери на модели не нажимаются: их меняют в панели, а дом только крутят
+  el.addEventListener('pointerdown', () => { anim = null; });
 
   function rebuildWall(wall) {
     const old = wallGroups[wall];
-    openingMeshes = openingMeshes.filter(m => !isChild(m, old));
     houseGroup.remove(old);
     old.traverse(o => { if (o.geometry) o.geometry.dispose(); });
     const g = buildWall(house, wall); wallGroups[wall] = g; houseGroup.add(g); g.updateMatrixWorld(true);
   }
-  function isChild(o, root) { while (o) { if (o === root) return true; o = o.parent; } return false; }
 
-  function select(id, fromScene) {
+  function select(id) {
     if (selected === id) return;
     const prev = selected; selected = id;
     const walls = new Set(house.openings.filter(o => o.id === prev || o.id === id).map(o => o.wall));
     walls.forEach(rebuildWall);
-    if (fromScene && cb.onSelect) cb.onSelect(id);
   }
 
   // ---- размер и цикл отрисовки ----
@@ -390,7 +330,7 @@ function mount(container, cb) {
     zoom,
     /** Полноэкранный режим на телефоне: все жесты — модели; кадр подгоняем под новый размер. */
     setFull(v) { gestures.setFull(v); setTimeout(() => { resize(); frame(lastView); }, 60); },
-    select(id) { select(id, false); },
+    select,
     rebuild() { build(); },
     snapshot() { renderer.render(scene, camera); return renderer.domElement.toDataURL('image/jpeg', 0.85); },
     dispose() { running = false; renderer.dispose(); },

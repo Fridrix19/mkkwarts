@@ -45,7 +45,7 @@
   function menu(anchor, items, onPick, o = {}) {
     const d = document.createElement('dialog'); d.className = 'menu';
     d.innerHTML = `${o.title ? `<p class="menu__title">${esc(o.title)}</p>` : ''}<div class="menu__list" role="menu">${items.map((it, i) => it.sep ? '<hr>' : it.group ? `<p class="menu__group">${esc(it.group)}</p>`
-      : `<button type="button" role="${it.on == null ? 'menuitem' : 'menuitemradio'}" ${it.on == null ? '' : `aria-checked="${!!it.on}"`} data-i="${i}" class="${it.on ? 'is-on' : ''}">${esc(it.label)}${it.note ? `<small>${esc(it.note)}</small>` : ''}</button>`).join('')}</div>`;
+      : `<button type="button" role="${it.on == null ? 'menuitem' : 'menuitemradio'}" ${it.on == null ? '' : `aria-checked="${!!it.on}"`} data-i="${i}" class="${it.on ? 'is-on' : ''}${it.act ? ' menu__act' : ''}">${it.icon ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${it.icon}"/></svg><span>${esc(it.label)}${it.note ? `<small>${esc(it.note)}</small>` : ''}</span>` : `${esc(it.label)}${it.note ? `<small>${esc(it.note)}</small>` : ''}`}</button>`).join('')}</div>`;
     (anchor.closest('dialog') || document.body).appendChild(d);
     anchor.setAttribute('aria-expanded', 'true');
     d.addEventListener('close', () => { d.remove(); anchor.setAttribute('aria-expanded', 'false'); });
@@ -122,6 +122,18 @@
     };
     add(-1, 'Меньше'); add(1, 'Больше');
   }
+  /* ---------- переключатель: белая плашка скользит к выбранной кнопке ---------- */
+  function seg(el) {
+    if (el._ui) return; el._ui = true;
+    const place = () => {
+      const on = el.querySelector(':scope > .is-on');
+      if (!on || !on.offsetWidth) { if (el.classList.contains('is-slide')) el.classList.remove('is-slide', 'is-move'); return; } // без проверки наблюдатель вызывал бы сам себя
+      el.style.setProperty('--sx', on.offsetLeft + 'px'); el.style.setProperty('--sy', on.offsetTop + 'px'); el.style.setProperty('--sw', on.offsetWidth + 'px'); el.style.setProperty('--sh', on.offsetHeight + 'px');
+      if (!el.classList.contains('is-slide')) { el.classList.add('is-slide'); requestAnimationFrame(() => requestAnimationFrame(() => { if (el.classList.contains('is-slide')) el.classList.add('is-move'); })); }
+    };
+    new MutationObserver(place).observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    new ResizeObserver(place).observe(el); place();
+  }
   function range(inp) {
     if (inp._ui) return; inp._ui = true;
     const f = () => inp.style.setProperty('--p', ((inp.value - inp.min) / ((inp.max - inp.min) || 1) * 100) + '%');
@@ -137,27 +149,37 @@
   }
   function enhance(el) {
     const all = s => (el.matches && el.matches(s) ? [el] : []).concat($$(s, el));
-    all('select').forEach(select); all('input[type=number]').forEach(number); all('input[type=range]').forEach(range); all('input, textarea').forEach(quiet);
+    all('select').forEach(select); all('.seg').forEach(seg); all('input[type=number]').forEach(number); all('input[type=range]').forEach(range); all('input, textarea').forEach(quiet);
   }
   enhance(document);
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.isConnected) enhance(n); }))).observe(document.body, { childList: true, subtree: true });
 
   /* ---------- полный экран на телефоне; «Назад» закрывает его, а не уводит с сайта ---------- */
-  let cur = null, inerted = [];
+  let cur = null, inerted = [], ending = null;
   function show(el, onClose) {
+    if (ending) ending();
+    const p = el.parentElement; p.style.minHeight = p.offsetHeight + 'px'; // страница под экраном не прыгает
     cur = { el, onClose, back: document.activeElement }; el.classList.add('is-full'); root.classList.add('is-lock');
     for (let n = el; n && n !== document.body; n = n.parentElement) for (const s of n.parentElement.children) if (s !== n && s.nodeName !== 'DIALOG' && s.nodeName !== 'SCRIPT' && !s.inert) { s.inert = true; inerted.push(s); }
   }
-  function hide() {
-    const c = cur; cur = null; c.el.classList.remove('is-full'); root.classList.remove('is-lock'); inerted.forEach(s => { s.inert = false; }); inerted = [];
-    if (c.onClose) c.onClose(); if (c.back && c.back.isConnected) c.back.focus({ preventScroll: true });
+  /** soft — экран плавно уезжает вниз; иначе сразу (когда один экран сменяет другой). */
+  function hide(soft) {
+    const c = cur; cur = null; let t;
+    ending = () => {
+      ending = null; clearTimeout(t);
+      c.el.classList.remove('is-full', 'is-closing'); c.el.parentElement.style.minHeight = ''; root.classList.remove('is-lock');
+      if (c.onClose) c.onClose();
+    };
+    inerted.forEach(s => { s.inert = false; }); inerted = [];
+    if (soft && isPhone()) { c.el.classList.add('is-closing'); t = setTimeout(ending, 230); } else ending();
+    if (c.back && c.back.isConnected) c.back.focus({ preventScroll: true });
   }
   const full = {
     open(el, onClose) { if (cur && cur.el === el) return; if (cur) hide(); else history.pushState({ full: 1 }, ''); show(el, onClose); },
     close() { if (cur) history.back(); },
     get active() { return cur && cur.el; },
   };
-  window.addEventListener('popstate', () => { if (cur) hide(); });
+  window.addEventListener('popstate', () => { if (cur) hide(true); });
   window.addEventListener('resize', () => { if (cur && !isPhone()) full.close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur && !$('dialog[open]')) full.close(); });
   document.addEventListener('click', e => { if (e.target.closest('[data-full-close]')) full.close(); });

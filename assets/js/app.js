@@ -163,7 +163,6 @@
       $('#house3d').hidden = !(viz.scene === 'house' && !no3d);
       canvas.hidden = !!(use3d || (viz.scene === 'house' && !no3d));
       $('#vizViews').hidden = $('.viz__zoom').hidden = $('#vizMore').hidden = !use3d;
-      if (!use3d) $('#opBar').hidden = true; else renderOpBar();
       if (use3d) h3d.setMaterial(matOf(c));
       else if (viz.scene === 'wall' || no3d) Bricks.render(canvas, viz.scene, matOf(c));
     });
@@ -190,10 +189,7 @@
           brick.mode($('#brickMode .is-on').dataset.m); if (+$('#brickBend').value) brick.bend($('#brickBend').value / 100);
         }
         Bricks.loadRelief(window.RELIEF_SRC).then(ok => { if (ok) draw(); });
-        h3d = House3D.mount($('#house3d'), {
-          onSelect: id => selectOp(id, true),
-          onChange: (op, live) => { renderOpBar(); if (!live) { renderOpList(); houseChanged(false); } },
-        });
+        h3d = House3D.mount($('#house3d'));
         h3d.setHouse(house);
         $('#house3dLoading').remove();
         draw();
@@ -213,18 +209,25 @@
 
   // масштаб, виды и меню «ещё»
   $$('[data-zoom]').forEach(b => b.addEventListener('click', () => h3d && h3d.zoom(+b.dataset.zoom)));
+  const VIEWS = [
+    ['iso', 'Общий вид', 'M3 11l5-6 5 6v8H3zM8 5h8l5 6v8h-8M13 11h8M7 19v-4h2v4'],
+    ['front', 'Фасад', 'M2 11l3-6h14l3 6zM4 11v8h16v-8M10 19v-5h4v5M6.500 14h1M16.500 14h1'],
+    ['right', 'Справа', 'M2 11l6-6 6 6M3.500 10v9h9v-9M7 13.500h2V16H7zM22 14h-5M19 11.500L16.500 14l2.500 2.500'],
+    ['back', 'Сзади', 'M2 11l3-6h14l3 6zM4 11v8h16v-8M7 13.500h3V16H7zM14 13.500h3V16h-3z'],
+    ['left', 'Слева', 'M10 11l6-6 6 6M11.500 10v9h9v-9M15 13.500h2V16h-2zM2 14h5M5 11.500L7.500 14 5 16.500'],
+  ];
   $('#vizMore').addEventListener('click', e => menu(e.currentTarget, [
-    ...[['iso', 'Общий вид'], ['front', 'Фасад'], ['right', 'Справа'], ['back', 'Сзади'], ['left', 'Слева']].map(([v, l]) => ({ label: l, v })),
-    { sep: 1 }, { label: 'Сбросить дом', note: 'вернуть размеры и окна по умолчанию', reset: 1 },
+    ...VIEWS.map(([v, l, icon]) => ({ label: l, v, icon })),
+    { label: 'Вернуть исходный дом', note: 'Размеры, окна и двери станут как в начале', reset: 1, act: 1, icon: 'M4 5v5h5M4.500 10A8 8 0 1 1 4 14' },
   ], it => {
     if (!it.reset) { if (h3d) h3d.view(it.v); return; }
-    Object.assign(house, HM.create()); selId = null; writeDims(); houseChanged(true); if (h3d) h3d.view('iso');
-  }, { title: 'Дом' }));
+    Object.assign(house, HM.create()); selId = null; writeDims(); houseChanged(true); if (h3d) h3d.view('iso'); toast('Дом снова как в начале');
+  }, { title: 'Показать дом', minWidth: 300 }));
   // телефон: дом и панель на весь экран
   function openHouse(pane) {
     if (pane) $(`#vizPanes [data-pane="${pane}"]`).click();
     if (!isPhone()) { $('#try').scrollIntoView({ behavior: 'smooth' }); return; }
-    full.open($('#viz'), () => { if (h3d) h3d.setFull(false); });
+    full.open($('#viz'), () => { if (h3d) h3d.setFull(false); if (selId) selectOp(null); });
     if (h3d) h3d.setFull(true); $('.viz__panel').scrollTop = 0;
   }
   $('#quickHouse').addEventListener('click', () => openHouse('house'));
@@ -270,7 +273,7 @@
   let rebuildRaf;
   function houseChanged(rebuild3d, keepList) {
     if (h3d && rebuild3d) { cancelAnimationFrame(rebuildRaf); rebuildRaf = requestAnimationFrame(() => { h3d.setHouse(house); if (selId) h3d.select(selId); }); }
-    renderOpWalls(); if (!keepList) renderOpList(); renderOpBar();
+    renderOpWalls(); if (!keepList) renderOpList();
     syncAreas(); updateFirstArea(); renderResult(); renderOpenSummary(); renderVizPrice(); persist();
   }
 
@@ -344,30 +347,15 @@
     if (selId === id) selId = null;
     houseChanged(true);
   }
-  function selectOp(id, fromScene, keepList) {
-    selId = id;
-    const op = house.openings.find(o => o.id === id);
-    if (op && op.wall !== opWall) { opWall = op.wall; renderOpWalls(); keepList = false; }
-    if (op && fromScene) $('#vizPanes [data-pane="house"]').click();
-    if (h3d && !fromScene) h3d.select(id);
-    if (keepList) $$('#opList .op').forEach(r => r.classList.toggle('is-on', r.dataset.id === id)); else renderOpList();
-    renderOpBar();
-  }
-  function renderOpBar() {
-    const bar = $('#opBar'); const op = house.openings.find(o => o.id === selId);
-    if (!op || !h3d || viz.scene !== 'house') { bar.hidden = true; return; }
-    bar.hidden = false;
-    bar.innerHTML = `<b>${esc(HM.TYPES[op.type].name)}</b><span>${m2(op.w)} × ${m2(op.h)} м · ${esc(WALL_NAME[op.wall].toLowerCase())}</span><button class="ph-only" data-bedit>Изменить</button>${BIN('data-bdel')}<button class="ico" data-bclose aria-label="Снять выделение"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg></button>`;
-    $('[data-bedit]', bar).addEventListener('click', () => { opWall = op.wall; renderOpWalls(); renderOpList(); openHouse('house'); });
-    $('[data-bdel]', bar).addEventListener('click', () => removeOp(op.id));
-    $('[data-bclose]', bar).addEventListener('click', () => { selectOp(null); });
+  function selectOp(id) {
+    selId = id; if (h3d) h3d.select(id); renderOpList();
   }
   function renderVizPrice() {
     const c = BY_ID[viz.color]; if (!c) return;
     const extra = viz.grads.length * P.gradient_surcharge;
     const area = houseNetWithWaste();
     const t = tierFor(area); const price = t ? priceOf(t) + extra : null;
-    const html = price ? `<b>${num(Math.round(price * area))} ₽</b><span>${m2(area)} м² с запасом ${hIn('#hWaste')}%, ${num(price)} ₽/м²</span>`
+    const html = price ? `<b>${num(Math.round(price * area))} ₽</b><span>${m2(area)} м²<i> с запасом ${hIn('#hWaste')}%, ${num(price)} ₽/м²</i></span>`
       : `<b>от ${num(minPrice + extra)} ₽/м²</b><span>при большом объёме</span>`;
     $('#vizPrice').innerHTML = html; $('#quickPrice').innerHTML = html;
   }
@@ -379,7 +367,7 @@
   $$('[data-to-calc]').forEach(b => b.addEventListener('click', () => {
     calc.positions[0].color = viz.color; calc.positions[0].gradients = viz.grads.slice(); touched = true;
     if (calc.mode !== 'house') setMode('house'); else renderCalc();
-    openCalc(3);
+    openCalc();
   }));
   $('#vizDetails').addEventListener('click', () => openColor(viz.color));
   function tryOn(id) {
@@ -472,7 +460,7 @@
       <button class="btn btn--ghost btn--block ph-only" id="calcSave">Сохранить и смотреть дальше</button>
       <p class="muted small">${esc(S.texts.calc_note)}</p>`;
     $('#calcSend').addEventListener('click', () => openLead('Расчёт из калькулятора', true));
-    $('#calcSave').addEventListener('click', () => { touched = true; persist(); full.close(); toast('Расчёт сохранён. Он ждёт вас в нижней кнопке.'); });
+    $('#calcSave').addEventListener('click', () => { touched = true; persist(); full.close(); toast('Расчёт сохранён на этом устройстве'); });
   }
   function setMode(m) {
     calc.mode = m; $$('#calcMode button').forEach(x => x.classList.toggle('is-on', x.dataset.mode === m));
@@ -496,22 +484,28 @@
     $('#calcNext').textContent = n === 1 ? 'Выбрать цвет' : n === 2 ? 'К итогу' : 'Отправить расчёт';
     $('.calc__form').scrollTop = 0; $('#calcResult').scrollTop = 0;
   }
-  function openCalc(n) {
+  /** Всегда с первого шага: дом → цвет → итог. Сумма всё время видна внизу. */
+  function openCalc() {
     if (!isPhone()) { $('#calc').scrollIntoView({ behavior: 'smooth' }); return; }
-    setStep(n || 1); full.open(box);
+    setStep(1); full.open(box);
   }
   $('#calcNext').addEventListener('click', () => { if (step < 3) setStep(step + 1); else if (compute().total) openLead('Расчёт из калькулятора', true); else toast('Сначала укажите размеры или площадь'); });
   $('#calcBack').addEventListener('click', () => setStep(Math.max(1, step - 1)));
   $$('#calcSteps li').forEach(li => li.addEventListener('click', () => setStep(+li.dataset.go)));
   document.addEventListener('click', e => { // любая ссылка на калькулятор на телефоне сразу открывает его
     const a = e.target.closest('a[href="#calc"], [data-open-calc]'); if (!a || !isPhone() || $('#calc').hidden) return;
-    e.preventDefault(); openCalc(touched && compute().total ? 3 : 1);
+    e.preventDefault(); openCalc();
   });
   function renderCalcBar(r) {
     const sum = r.total ? `<b>${num(r.sum)} ₽</b><span>${m2(r.total)} м²</span>` : '<span>Укажите размеры</span>';
     $('#calcSum').innerHTML = sum;
-    $('#mbarCalc').innerHTML = touched && r.total ? `Мой расчёт: ${num(r.sum)} ₽` : 'Рассчитать стоимость';
-    $('#calcCard').innerHTML = `<div>${sum}</div><p>${touched ? 'Ваш расчёт сохранён, можно продолжить.' : `Пример: дом ${m2(house.L)} × ${m2(house.W)} м. Поставьте свои размеры, это займёт минуту.`}</p><button class="btn btn--block" data-open-calc>${touched ? 'Открыть мой расчёт' : 'Открыть калькулятор'}</button>`;
+const first = BY_ID[calc.positions[0].color], more = calc.positions.length - 1;
+    const road = [
+      calc.mode === 'house' ? ['Дом', `${m2(house.L)} × ${m2(house.W)} м, ${HM.summary(house) || 'без окон и дверей'}`] : ['Площадь', `${m2(r.total)} м²`],
+      ['Цвет', first ? `${SERIES[first.series] ? SERIES[first.series].name + ' ' : ''}${first.code}${more ? ` и ещё ${more}` : ''}` : 'выберите из каталога'],
+      ['Итог', 'листы, цена и заявка'],
+    ];
+    $('#calcCard').innerHTML = `<ol class="road">${road.map(([a, b]) => `<li><b>${a}</b><span>${esc(b)}</span></li>`).join('')}</ol><button class="btn btn--block" data-open-calc>Рассчитать стоимость</button>`;
   }
   // нижняя кнопка: появляется после первого экрана, прячется у контактов
   const seen = new Set();
@@ -606,7 +600,7 @@
     $('#cmZoom').addEventListener('click', () => UI.viewer(imgs.map(src => ({ src, text: colorTitle(c) })), cur));
     $('[data-a=try]', colorModal).addEventListener('click', () => { colorModal.close(); tryOn(id); });
     $('[data-a=calc]', colorModal).addEventListener('click', () => {
-      colorModal.close(); calc.positions[0].color = id; touched = true; renderCalc(); openCalc(1);
+      colorModal.close(); calc.positions[0].color = id; touched = true; renderCalc(); openCalc();
     });
     $('[data-a=lead]', colorModal).addEventListener('click', () => { colorModal.close(); openLead('Заявка на цвет ' + c.code, false, id); });
     colorModal.showModal();
